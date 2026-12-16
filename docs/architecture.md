@@ -32,6 +32,7 @@ Cloud inference is disabled. Image and model downloads still require egress.
 
 For shared access, place an authenticated gateway in front, restrict routes
 and request sizes, and test streaming and timeout behavior. Avoid logging
-prompts. Keep SSH forwarding for single-user access. The named volume survives
+prompts. Keep SSH forwarding for single-user access or use the
+[authenticated HTTPS gateway](https.md). The named volume survives
 container replacement and includes Ollama state. Deleting the VM disk can
 lose this cache.
