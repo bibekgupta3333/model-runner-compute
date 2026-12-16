@@ -10,3 +10,4 @@
   for Google Compute Engine, AWS EC2 and Azure.
 - Added an authenticated Caddy HTTPS gateway example that keeps Ollama on
   loopback and exposes only inference and discovery routes.
+- Documented redirecting port 80 to the HTTPS gateway.

@@ -48,6 +48,19 @@ curl -fsS -H "Authorization: Bearer $OLLAMA_API_KEY" "$base/v1/models"
 
 To rotate the token, update `/etc/caddy/ollama.env` and restart Caddy.
 
+## Serve HTTPS on port 80
+
+Clients that require port 80 can reach the same TLS listener through a firewall
+redirect. Keep Caddy on port 443 and redirect port 80 to it, for example with
+an idempotent `ExecStartPre` script in the systemd override:
+
+```sh
+iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 443
+```
+
+Then `https://inference.example.com:80/v1` uses the same certificate and
+bearer-token checks as port 443.
+
 ## Connect OpenCode
 
 Put this in the laptop project's `opencode.jsonc` and ensure `OLLAMA_API_KEY`
