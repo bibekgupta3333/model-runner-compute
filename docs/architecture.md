@@ -1,0 +1,37 @@
+# Architecture
+
+```text
+Laptop client or OpenCode
+    │  HTTP on 127.0.0.1:11434
+    │  optional SSH tunnel to VM loopback
+    ▼
+Docker host loopback → Ollama container → CPU inference
+                             │
+                             └── models volume at /root/.ollama
+```
+
+## Startup and inference
+
+`make up` checks the resolved Compose configuration, waits for the Ollama
+inventory endpoint, then pulls the configured tag if absent. Model loading
+happens on demand. A healthy container can still lack enough memory for a
+completion. The smoke test reads the running container’s model and published
+port and checks for a nonempty response.
+
+One model can be loaded at a time with one parallel request. Other installed
+models remain selectable by API callers. Switching models can cause reloads.
+The Python client is optional. Requests go directly to Ollama, which handles
+both streaming and ordinary responses.
+
+## Access and persistence
+
+Ollama listens on the container network. Docker publishes the port only on
+host loopback. Local users and containers on the same network can access
+model management as well as inference. Keep the host and network trusted.
+Cloud inference is disabled. Image and model downloads still require egress.
+
+For shared access, place an authenticated gateway in front, restrict routes
+and request sizes, and test streaming and timeout behavior. Avoid logging
+prompts. Keep SSH forwarding for single-user access. The named volume survives
+container replacement and includes Ollama state. Deleting the VM disk can
+lose this cache.

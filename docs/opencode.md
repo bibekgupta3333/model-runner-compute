@@ -1,0 +1,59 @@
+# Connect OpenCode to the CPU VM
+
+## Prepare the VM
+
+[Ollama’s OpenCode guide](https://docs.ollama.com/integrations/opencode)
+calls for at least 64K tokens of context. The laptop smoke test uses a
+smaller window. For the VM, start with [Qwen3 Coder 30B](https://ollama.com/library/qwen3-coder:30b)
+and allow about 19 GB for weights plus space for Docker and runtime data.
+On a 12 vCPU VM with at least 64 GB RAM, copy the settings from
+[the VM example](../.env.vm.example). Set these values in the VM repository’s `.env` and run `make up`.
+
+```dotenv
+MODEL=qwen3-coder:30b
+CONTEXT_LENGTH=65536
+PORT=11434
+CPUS=10
+MEMORY_BYTES=48000000000
+```
+
+Large prompts can take substantial time on CPU. Start with a small task.
+After a request, run `docker compose exec ollama ollama ps` on the VM to
+check the loaded model, processor and context size.
+
+## Connect from your laptop
+
+Stop any laptop runner using port 11434 with `make down`. Open the
+[SSH tunnel](vm.md#connect-from-your-workstation) and leave it running.
+Verify that the remote model appears in both inventories.
+
+```sh
+curl -fsS http://127.0.0.1:11434/api/tags
+curl -fsS http://127.0.0.1:11434/v1/models
+```
+
+[OpenCode’s built-in Ollama provider](https://opencode.ai/docs/providers/#ollama)
+discovers local models automatically. Run `opencode` from your project,
+open `/models`, select `ollama/qwen3-coder:30b` and ask for a short explanation
+of a function. Review proposed commands before approving them.
+
+To specify the endpoint explicitly, merge this into the project’s
+`opencode.jsonc` on versions with the built-in `providers` schema.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "ollama": {
+      "settings": { "baseURL": "http://127.0.0.1:11434/v1" }
+    }
+  }
+}
+```
+
+Older releases using singular `provider` should follow the
+[manual configuration](https://docs.ollama.com/integrations/opencode#manual-setup)
+with the same model tag and URL. Keep the tunnel private. Ollama accepts
+unauthenticated requests, and OpenCode may send repository content to the VM.
+A future REST proxy must forward native discovery requests to `/api/tags`
+and `/api/show` alongside streaming `/v1/chat/completions` for this setup.

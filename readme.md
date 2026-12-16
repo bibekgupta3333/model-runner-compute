@@ -1,1 +1,40 @@
-model runner
+# Model Runner Compute
+
+Run a private, CPU-only chat API with Docker and Ollama on a laptop or Linux
+VM. Choose a compatible local chat model by tag. Check its license before use.
+
+## Start on a laptop
+
+Install Docker Engine 28+ with Compose 2.30+ (Docker Desktop on macOS),
+GNU Make and Python 3.10+. Start Docker. No pip packages are required.
+
+```sh
+make test
+make up
+make smoke
+python3 client.py --prompt "What is a CPU?"
+make down
+```
+
+The first start downloads the runtime and Qwen2.5 0.5B. Allow several GB
+of disk space. The **1 GB limit applies to container RAM**. The model cache
+survives `make down`. Leave the service running while using the
+[REST API](docs/api.md) at `http://127.0.0.1:11434/v1`.
+
+## Choose a deployment
+
+| Profile | Container CPU quota | RAM limit | Context | Model |
+|---|---:|---:|---:|---|
+| [Laptop defaults](.env.example) | 2 | 1 GB | 1,024 | qwen2.5:0.5b |
+| [VM example](.env.vm.example) | 10 | 48 GB | 65,536 | qwen3-coder:30b |
+
+Copy the desired example to `.env` if you have no local configuration.
+Edit it to fit the host, then rerun `make up` and `make smoke`. Shell variables
+override the file. Only the laptop profile has been tested with live inference.
+
+- [System requirements and operations](docs/system.md)
+- [Architecture and trust boundaries](docs/architecture.md)
+- [Google Compute Engine, AWS EC2 and Azure VMs](docs/vm.md)
+- [OpenCode setup](docs/opencode.md)
+- [Investigation and work breakdown](docs/plan.md)
+- [Contributor guide](AGENTS.md) and [changelog](CHANGELOG.md)
