@@ -46,8 +46,9 @@ host loopback. Local users and containers on the same network can access
 model management as well as inference. Keep the host and network trusted.
 Cloud inference is disabled. Image and model downloads still require egress.
 
-For shared access, place an authenticated gateway in front, restrict routes
-and request sizes, and test streaming and timeout behavior. Avoid logging
-prompts. Keep SSH forwarding for single-user access. The named volume survives
+The optional [Nginx gateway](nginx.md) terminates TLS on port 8443 and
+authenticates requests before routing model lists and streaming chat to
+loopback. It strips client credentials and supplies Colibri's own key only
+on Colibri routes. Keep SSH forwarding for single-user access. The named volume survives
 container replacement and includes Ollama state. Deleting the VM disk can
 lose this cache.

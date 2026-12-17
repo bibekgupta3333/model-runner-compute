@@ -34,7 +34,9 @@ handling as well as successful requests. There is no coverage threshold.
 ## Resource and Access Limits
 
 Keep the laptop profile at 1 GB container RAM. Stay within 12 vCPUs and
-200 GB RAM on cloud hosts. Publish only on loopback. Never commit `.env`,
+200 GB RAM on cloud hosts. Publish runners only on loopback. External
+traffic goes through the [HTTPS gateway](docs/nginx.md). Test changes
+with `sh tests/nginx.sh`. Never commit `nginx/private/`, `.env`,
 credentials, downloaded models or local machine files.
 
 ## Commits and Pull Requests

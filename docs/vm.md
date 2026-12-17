@@ -30,6 +30,9 @@ a model and quotas using the [system guide](system.md).
 
 ## Connect from your workstation
 
+For direct HTTPS access via the external IP, follow the
+[Nginx gateway guide](nginx.md). For SSH forwarding, use the steps below.
+
 With the Google Cloud CLI authenticated, replace the uppercase placeholders
 and leave this [SSH tunnel](https://docs.cloud.google.com/sdk/gcloud/reference/compute/ssh) running.
 

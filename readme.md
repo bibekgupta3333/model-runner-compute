@@ -5,6 +5,9 @@ Linux VM, [SGLang on Intel Xeon](docs/sglang.md) for a Hugging Face
 checkpoint, or [Colibri](docs/colibri.md) for Qwen3-Coder 30B GGUF.
 Check the model license before use.
 
+For external access on AWS, Google Cloud or Azure, configure the
+[Nginx HTTPS gateway](docs/nginx.md) on port 8443. Runner ports stay private.
+
 ## Start on a laptop
 
 Install Docker Engine 28+ with Compose 2.30+ (Docker Desktop on macOS),

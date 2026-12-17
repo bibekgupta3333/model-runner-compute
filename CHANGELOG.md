@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added an optional authenticated Nginx HTTPS gateway on port 8443 for
+  Colibri, Ollama and SGLang, with restricted routes and streaming support.
+
 - Fixed the ARM64 Colibri build on Apple Silicon and added a 1 GB
   Qwen3.5-0.8B local smoke test profile.
 
