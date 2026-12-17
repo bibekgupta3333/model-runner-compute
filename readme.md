@@ -1,7 +1,8 @@
 # Model Runner Compute
 
-Run a private, CPU-only chat API with Docker and Ollama on a laptop or Linux
-VM. Choose a compatible local chat model by tag. Check its license before use.
+Run a private, CPU-only chat API with Docker. Use Ollama on a laptop or
+Linux VM, or [SGLang on Intel Xeon](docs/sglang.md) for a dedicated
+Hugging Face checkpoint. Check the model license before use.
 
 ## Start on a laptop
 
@@ -30,7 +31,7 @@ survives `make down`. Leave the service running while using the
 
 Copy the desired example to `.env` if you have no local configuration.
 Edit it to fit the host, then rerun `make up` and `make smoke`. Shell variables
-override the file. Only the laptop profile has been tested with live inference.
+override the file. These profiles and Make targets use Ollama.
 
 - [System requirements and operations](docs/system.md)
 - [Architecture and trust boundaries](docs/architecture.md)

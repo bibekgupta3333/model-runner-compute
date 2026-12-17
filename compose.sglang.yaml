@@ -1,0 +1,46 @@
+name: model-runner-sglang
+services:
+  sglang:
+    image: lmsysorg/sglang:v1.0.0-xeon
+    cpus: 4
+    mem_limit: 16g
+    memswap_limit: 16g
+    shm_size: 4g
+    restart: "on-failure:3"
+    ports:
+      - "127.0.0.1:30000:30000"
+    volumes:
+      - weights:/root/.cache/huggingface
+    environment:
+      SGLANG_CPU_OMP_THREADS_BIND: "0-3"
+      OMP_NUM_THREADS: "4"
+    command:
+      - sglang
+      - serve
+      - --model-path
+      - "${SGLANG_MODEL:-Qwen/Qwen2.5-Coder-1.5B-Instruct}"
+      - --device
+      - cpu
+      - --dtype
+      - bfloat16
+      - --attention-backend
+      - intel_amx
+      - --disable-overlap-schedule
+      - --context-length
+      - "8192"
+      - --max-total-tokens
+      - "16384"
+      - --max-running-requests
+      - "1"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "30000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:30000/health', timeout=8)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5m
+      retries: 3
+volumes:
+  weights:

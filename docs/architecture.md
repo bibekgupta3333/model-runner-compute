@@ -10,7 +10,14 @@ Docker host loopback → Ollama container → CPU inference
                              └── models volume at /root/.ollama
 ```
 
-## Startup and inference
+## SGLang on Xeon
+
+The [SGLang deployment](sglang.md) uses a separate Compose project, network
+and weights volume. Its server loads a single checkpoint during startup and
+exposes an OpenAI-compatible API on host loopback port 30000. Clients choose
+the server by URL. Both containers share physical host resources.
+
+## Ollama startup and inference
 
 `make up` checks the resolved Compose configuration, waits for the Ollama
 inventory endpoint, then pulls the configured tag if absent. Model loading

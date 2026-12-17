@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a separate Xeon CPU deployment for SGLang with a configurable
+  Hugging Face model, persistent cache and private chat endpoint on port 30000.
+
 - Added a CPU-only Docker Compose inference service with cached models,
   loopback access and resource validation.
 - Added M4 Pro smoke-test defaults and an example Linux VM profile.

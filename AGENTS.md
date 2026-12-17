@@ -2,6 +2,8 @@
 
 ## Project Structure
 
+`compose.sglang.yaml` runs separately on AMX-capable Xeon hosts. Use a
+dedicated Compose project and keep its endpoint on loopback.
 `compose.yaml` defines the CPU-only Ollama service. The `Makefile` coordinates
 startup and model caching. `check_config.py` validates the resolved configuration
 and `client.py` exercises the chat API. Keep tests under `tests/` and deployment

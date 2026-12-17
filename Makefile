@@ -18,5 +18,6 @@ check:
 	$(COMPOSE) config --format json | python3 check_config.py
 
 test: check
+	docker compose -f compose.sglang.yaml config --quiet
 	$(COMPOSE) --env-file .env.vm.example config --format json | python3 check_config.py
 	python3 -m unittest discover -s tests -v
