@@ -1,10 +1,36 @@
-# Colibri on a CPU VM
+# Colibri on CPU
 
 The [pinned Colibri source](https://github.com/JustVugg/colibri/tree/3f367b9bd0b426db1856948c0df94219e1b1a0b7)
 builds the Qwen engine for the host CPU. This deployment serves
 Qwen3-Coder-30B-A3B Q4_K_M with four CPUs, 26 GiB RAM, an 8,192-token
 context and 128 expert slots per layer. Other model families may require
 a different binary, prompt template and resource plan.
+
+## Small local test on Apple Silicon
+
+Use Docker Desktop and keep port 8000 free. The local override limits the
+container to two CPUs, 1 GB RAM and 1,024 tokens. The Docker build needs
+additional space. The [Qwen3.5-0.8B GGUF](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF)
+download is 533 MB. Run these commands from the repository root.
+
+```sh
+export COLIBRI_GGUF="$(mktemp -d)/small.gguf"
+export COLI_API_KEY="$(openssl rand -hex 32)"
+local_colibri_compose() {
+  docker compose -f compose.colibri.yaml -f compose.colibri.local.yaml "$@"
+}
+curl -fL https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf -o "$COLIBRI_GGUF" &&
+  echo "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517  $COLIBRI_GGUF" | shasum -a 256 -c - &&
+  local_colibri_compose up -d --build --wait &&
+  python3 client.py --port 8000 --model qwen3.5-0.8b --prompt 'What is 6 times 7?'
+python3 benchmark.py --port 8000 --model qwen3.5-0.8b
+local_colibri_compose down
+unset COLI_API_KEY
+```
+
+On an M4 Pro, three 64-token streams measured 28.15, 33.48 and 33.84
+tokens/s. The repeated prompt benefited from caching. Peak memory reached
+the container limit without an OOM kill. Keep prompts short.
 
 ## Install on the VM
 

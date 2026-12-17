@@ -1,0 +1,15 @@
+name: model-runner-colibri-local
+services:
+  colibri:
+    image: mrc-colibri-local:3f367b9
+    cpus: 2
+    mem_limit: 1000000000
+    memswap_limit: 1000000000
+    restart: "no"
+    environment:
+      OMP_NUM_THREADS: "2"
+    command:
+      - |
+        python3 coli import /weights/model.gguf --out /tmp/model --mode link
+        exec python3 coli serve --model /tmp/model --model-id qwen3.5-0.8b \
+          --gpu none --host 0.0.0.0 --port 8000 --ctx 1024 --no-think

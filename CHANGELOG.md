@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed the ARM64 Colibri build on Apple Silicon and added a 1 GB
+  Qwen3.5-0.8B local smoke test profile.
+
 - Added authenticated Colibri serving with a read-only Qwen3-Coder GGUF
   mount and a streaming benchmark for all three services.
 
