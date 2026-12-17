@@ -1,8 +1,9 @@
 # Model Runner Compute
 
 Run a private, CPU-only chat API with Docker. Use Ollama on a laptop or
-Linux VM, or [SGLang on Intel Xeon](docs/sglang.md) for a dedicated
-Hugging Face checkpoint. Check the model license before use.
+Linux VM, [SGLang on Intel Xeon](docs/sglang.md) for a Hugging Face
+checkpoint, or [Colibri](docs/colibri.md) for Qwen3-Coder 30B GGUF.
+Check the model license before use.
 
 ## Start on a laptop
 

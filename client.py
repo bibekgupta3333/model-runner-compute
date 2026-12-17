@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from http.client import HTTPException
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -20,6 +21,8 @@ def complete(model: str, port: int, prompt: str) -> str:
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
     )
+    if port == 8000 and os.getenv("COLI_API_KEY"):
+        request.add_unredirected_header("Authorization", "Bearer " + os.environ["COLI_API_KEY"])
     with build_opener(ProxyHandler({})).open(request, timeout=120) as response:
         result = json.load(response)
     try:

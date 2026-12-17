@@ -1,5 +1,10 @@
 # Connect OpenCode to the CPU VM
 
+For [Colibri](colibri.md), use an OpenAI-compatible chat provider at
+`http://127.0.0.1:8000/v1` with model ID `qwen3-coder-30b` and the
+Colibri bearer key. Set the context budget to 8,192 tokens. The Ollama
+discovery instructions below apply only to port 11434.
+
 ## Prepare the VM
 
 [Ollama’s OpenCode guide](https://docs.ollama.com/integrations/opencode)

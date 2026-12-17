@@ -18,6 +18,7 @@ check:
 	$(COMPOSE) config --format json | python3 check_config.py
 
 test: check
+	COLIBRI_GGUF=/tmp/example.gguf COLI_API_KEY=test docker compose -f compose.colibri.yaml config --quiet
 	docker compose -f compose.sglang.yaml config --quiet
 	$(COMPOSE) --env-file .env.vm.example config --format json | python3 check_config.py
 	python3 -m unittest discover -s tests -v

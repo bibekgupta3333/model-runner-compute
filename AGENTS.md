@@ -2,6 +2,10 @@
 
 ## Project Structure
 
+`compose.colibri.yaml` builds the CPU engine from `colibri/Dockerfile`
+on the target VM. Keep its key and host paths out of version control.
+`benchmark.py` measures live streams separately from offline tests.
+
 `compose.sglang.yaml` runs separately on AMX-capable Xeon hosts. Use a
 dedicated Compose project and keep its endpoint on loopback.
 `compose.yaml` defines the CPU-only Ollama service. The `Makefile` coordinates

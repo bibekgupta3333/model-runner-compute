@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added authenticated Colibri serving with a read-only Qwen3-Coder GGUF
+  mount and a streaming benchmark for all three services.
+
 - Added a separate Xeon CPU deployment for SGLang with a configurable
   Hugging Face model, persistent cache and private chat endpoint on port 30000.
 

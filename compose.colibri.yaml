@@ -1,0 +1,40 @@
+name: model-runner-colibri
+services:
+  colibri:
+    build: ./colibri
+    image: mrc-colibri:3f367b9
+    pull_policy: never
+    cpus: 4
+    mem_limit: 26g
+    memswap_limit: 26g
+    restart: "on-failure:3"
+    environment:
+      COLI_API_KEY: ${COLI_API_KEY:?Set a private Colibri API key}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - type: bind
+        source: ${COLIBRI_GGUF:?Set COLIBRI_GGUF to an absolute GGUF file path}
+        target: /weights/model.gguf
+        read_only: true
+        bind:
+          create_host_path: false
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        python3 coli import /weights/model.gguf --out /tmp/model --mode link
+        exec python3 coli serve --model /tmp/model --model-id qwen3-coder-30b \
+          --gpu none --host 0.0.0.0 --port 8000 --ctx 8192 --cap 128
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - >-
+          import os, urllib.request as u;
+          req = u.Request('http://127.0.0.1:8000/v1/models', headers={'Authorization':'Bearer '+os.environ['COLI_API_KEY']});
+          u.urlopen(req, timeout=5)
+      interval: 30s
+      timeout: 8s
+      start_period: 3m
+      retries: 3

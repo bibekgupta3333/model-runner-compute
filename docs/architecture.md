@@ -10,6 +10,15 @@ Docker host loopback → Ollama container → CPU inference
                              └── models volume at /root/.ollama
 ```
 
+## Colibri on CPU
+
+[Colibri](colibri.md) uses a separate Compose project on loopback port
+8000. A non-root gateway verifies bearer tokens and passes requests to
+the Qwen engine. It reads a single GGUF file through a read-only mount.
+Only the weights can be shared with Ollama. Each process allocates its
+own inference buffers. Combined container limits exceed the test VM's
+physical RAM, so schedule heavy workloads sequentially.
+
 ## SGLang on Xeon
 
 The [SGLang deployment](sglang.md) uses a separate Compose project, network
