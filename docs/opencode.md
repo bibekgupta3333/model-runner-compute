@@ -58,7 +58,9 @@ To specify the endpoint explicitly, merge this into the project’s
 
 Older releases using singular `provider` should follow the
 [manual configuration](https://docs.ollama.com/integrations/opencode#manual-setup)
-with the same model tag and URL. Keep the tunnel private. Ollama accepts
-unauthenticated requests, and OpenCode may send repository content to the VM.
+with the same model tag and URL. For remote access without an SSH tunnel, use
+the [authenticated HTTPS gateway](https.md). Keep the tunnel private. Ollama
+accepts unauthenticated requests, and OpenCode may send repository content to
+the VM.
 A future REST proxy must forward native discovery requests to `/api/tags`
 and `/api/show` alongside streaming `/v1/chat/completions` for this setup.

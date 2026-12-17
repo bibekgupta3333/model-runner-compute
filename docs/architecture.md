@@ -46,9 +46,15 @@ host loopback. Local users and containers on the same network can access
 model management as well as inference. Keep the host and network trusted.
 Cloud inference is disabled. Image and model downloads still require egress.
 
-The optional [Nginx gateway](nginx.md) terminates TLS on port 8443 and
-authenticates requests before routing model lists and streaming chat to
-loopback. It strips client credentials and supplies Colibri's own key only
-on Colibri routes. Keep SSH forwarding for single-user access. The named volume survives
-container replacement and includes Ollama state. Deleting the VM disk can
-lose this cache.
+Use SSH forwarding for single-user access. For shared access, choose an
+authenticated HTTPS gateway and keep the runners on loopback.
+
+- The [Caddy example](https.md) serves Ollama discovery and chat on port
+  443 with an optional redirect from port 80.
+- The [Nginx gateway](nginx.md) serves model lists and streaming chat for
+  Colibri, Ollama and SGLang on port 8443. It strips client credentials
+  and supplies Colibri's own key only on Colibri routes.
+
+Restrict routes and request sizes, test streaming and timeouts, and avoid
+logging prompts. The named volume preserves Ollama state across container
+replacement. Deleting the VM disk can lose this cache.

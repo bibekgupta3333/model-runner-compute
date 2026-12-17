@@ -1,0 +1,41 @@
+inference.example.com {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	route {
+		@unauthorized not header Authorization "Bearer {$OLLAMA_API_KEY}"
+		respond @unauthorized "Unauthorized" 401
+
+		@tags {
+			method GET
+			path /api/tags
+		}
+		@models {
+			method GET
+			path /v1/models
+		}
+		@show {
+			method POST
+			path /api/show
+		}
+		@chat {
+			method POST
+			path /v1/chat/completions
+		}
+		handle @tags {
+			reverse_proxy 127.0.0.1:11434
+		}
+		handle @models {
+			reverse_proxy 127.0.0.1:11434
+		}
+		handle @show {
+			reverse_proxy 127.0.0.1:11434
+		}
+		handle @chat {
+			reverse_proxy 127.0.0.1:11434
+		}
+		respond "Not found" 404
+	}
+}

@@ -41,5 +41,6 @@ override the file. These profiles and Make targets use Ollama.
 - [Architecture and trust boundaries](docs/architecture.md)
 - [Google Compute Engine, AWS EC2 and Azure VMs](docs/vm.md)
 - [OpenCode setup](docs/opencode.md)
+- [Authenticated HTTPS gateway](docs/https.md)
 - [Investigation and work breakdown](docs/plan.md)
 - [Contributor guide](AGENTS.md) and [changelog](CHANGELOG.md)
