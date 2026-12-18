@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Recorded [four-chip TPU v5e measurements](docs/benchmarks/tpu-v5e-4.md)
+  for Qwen3-Coder 30B FP8, including first-content delays and decode speed.
+
 - Added an optional Qwen2.5-Coder 0.5B EC2 service, authenticated
   `/fast/v1` route and `runner-ec2-fast` OpenCode agent alongside Colibri.
 
