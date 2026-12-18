@@ -38,9 +38,11 @@ matching key at `nginx/private/tls.crt` and `nginx/private/tls.key`.
 
 ## Restrict ingress
 
-Allow **only TCP 8443 from trusted client CIDRs** on the VM firewall and
-the provider firewall. Use the workstation's public egress IP with /32 for
-one IPv4 client. Check for broader rules and update the CIDR if the IP changes.
+By default, allow TCP 8443 only from trusted client CIDRs. To serve
+authenticated HTTPS from any IPv4 address on AWS, deploy with
+`GATEWAY=true PUBLIC_GATEWAY=true`. The Elastic IP stays associated
+across stop/start. Keep SSH limited to the workstation's public egress
+IP with /32. Check for broader rules and update the SSH CIDR if it changes.
 
 - [AWS EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html) — add a custom TCP inbound rule on a security group scoped to this VM.
 - [Google Compute Engine](https://docs.cloud.google.com/firewall/docs/using-firewalls) — create a VPC ingress allow rule targeting the VM's dedicated network tag.

@@ -33,13 +33,13 @@ def select(model: str, engine: str = "auto") -> tuple[str, str]:
 
 def variables(cloud: str, previous: dict) -> dict:
     values = {"region": REGIONS[cloud], "gateway": False, **previous}
-    extra = {"aws": ["ZONE", "SPOT"], "gcp": ["ZONE", "PROJECT_ID"], "azure": []}
+    extra = {"aws": ["ZONE", "SPOT", "PUBLIC_GATEWAY"], "gcp": ["ZONE", "PROJECT_ID"], "azure": []}
     for key in ["REGION", "NAME", "INSTANCE_TYPE", "CLIENT_CIDR", "DISK_GB",
                 "GATEWAY", *extra[cloud]]:
         if key not in ENV:
             continue
         value = ENV[key]
-        if key in ("GATEWAY", "SPOT"):
+        if key in ("GATEWAY", "SPOT", "PUBLIC_GATEWAY"):
             if value not in ("true", "false"):
                 raise ValueError(f"{key} must be true or false")
             value = value == "true"

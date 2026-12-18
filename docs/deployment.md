@@ -111,7 +111,11 @@ requests a completion. Engine changes interrupt service. To recover, rerun
 verified against a fixed SHA-256. Review model licenses before use.
 
 Runner ports stay private. Use SSH forwarding or opt into the
-[HTTPS gateway](nginx.md) during deployment. For managed hosts, use
+[HTTPS gateway](nginx.md) during deployment. AWS accepts
+`GATEWAY=true PUBLIC_GATEWAY=true` for all IPv4 clients on TCP 8443.
+SSH remains restricted to `CLIENT_CIDR`. This setting persists in the
+local deployment variables. Set `PUBLIC_GATEWAY=false` and apply again to
+restrict HTTPS to the workstation. For managed hosts, use
 `sudo cat /opt/model-runner/nginx/private/tls.crt` and
 `sudo cat /opt/model-runner/nginx/private/token` as the remote SSH commands
 in the gateway guide. Redirect output to protected local files. Only the

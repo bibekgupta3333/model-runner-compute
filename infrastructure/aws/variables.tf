@@ -36,6 +36,12 @@ variable "gateway" {
   default = false
 }
 
+variable "public_gateway" {
+  type        = bool
+  default     = false
+  description = "Allow all IPv4 clients on the authenticated HTTPS port when the gateway is enabled."
+}
+
 variable "spot" {
   type    = bool
   default = false

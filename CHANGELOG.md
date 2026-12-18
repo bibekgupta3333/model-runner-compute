@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added opt-in public IPv4 access for the AWS HTTPS gateway. SSH remains
+  limited to the configured workstation.
+
 - Set Google Compute Engine to the 12-vCPU, 250 GiB extended-memory N4
   profile with a 500 GiB Hyperdisk Balanced and added mocked plan tests.
 

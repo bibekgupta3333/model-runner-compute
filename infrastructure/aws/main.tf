@@ -53,7 +53,7 @@ resource "aws_security_group" "runner" {
       protocol    = "tcp"
       from_port   = ingress.value
       to_port     = ingress.value
-      cidr_blocks = [var.client_cidr]
+      cidr_blocks = [ingress.value == 8443 && var.public_gateway ? "0.0.0.0/0" : var.client_cidr]
     }
   }
 
