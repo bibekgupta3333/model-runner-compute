@@ -17,7 +17,7 @@ normal CLI or environment. They are never copied to the runner.
 | CLOUD | Default region and VM | Requirements |
 |---|---|---|
 | aws | us-east-2, r8i.2xlarge | AWS CLI, EC2 permissions, default VPC with a public default subnet |
-| gcp | us-central1, c4-highmem-8 | Application Default Credentials, PROJECT_ID, Compute API, metadata SSH keys enabled, C4 zone with Hyperdisk Balanced |
+| gcp | us-central1, n4-custom-12-256000-ext | Application Default Credentials, PROJECT_ID, Compute API, metadata SSH keys enabled, N4 zone with Hyperdisk Balanced |
 | azure | eastus, Standard_E8s_v6 | Azure CLI login, ARM_SUBSCRIPTION_ID, registered Microsoft.Network and Microsoft.Compute providers |
 
 GCP and Azure create dedicated networks. AWS adds a dedicated security
@@ -45,7 +45,7 @@ make status
 
 Review Terraform's plan before confirming. Use `APPROVE=yes` for an
 already reviewed noninteractive deployment. Inputs include `NAME`, `REGION`,
-`INSTANCE_TYPE`, `DISK_GB` (default 200), `GATEWAY=true`, and `ZONE` on
+`INSTANCE_TYPE`, `DISK_GB` (500 on GCP, default 200 elsewhere), `GATEWAY=true`, and `ZONE` on
 AWS or GCP. Terraform inputs persist locally between plans. A plan writes
 the selected variables even if you skip apply. Keep model selection in
 your shell for subsequent releases.
@@ -57,6 +57,31 @@ Spot is opt-in with `SPOT=true`. A one-time Spot VM
 terminates on interruption and loses the boot disk. Retry another zone
 if capacity is unavailable. Destroy remaining resources even after a failed
 deployment. For durable deployments, leave Spot disabled.
+
+### Google Compute Engine N4
+
+Use 12 vCPUs and 250 GiB (256,000 MiB) of
+[extended memory](https://docs.cloud.google.com/compute/docs/instances/creating-instance-with-custom-machine-type).
+For previously saved C4 settings, run the following with your SSH key,
+client CIDR and project ID exported. Review any replacement or disk changes
+before applying. Existing-host releases check the VM type through metadata.
+
+```sh
+make plan CLOUD=gcp INSTANCE_TYPE=n4-custom-12-256000-ext DISK_GB=500
+```
+
+The supplied monthly estimate includes $965.24 for compute, $40 for
+500 GiB Hyperdisk Balanced, $15 for 6,000 IOPS and $30 for 890 MiB/s
+provisioned throughput. That totals $1,050.24, about $1.44 per hour
+over 730 hours. This estimate excludes variable charges such as logging,
+monitoring and snapshots. No snapshot schedule is created.
+
+Google's [Hyperdisk limits](https://docs.cloud.google.com/compute/docs/disks/hd-types/hyperdisk-balanced)
+cap a 12-vCPU custom N4 at 480 MiB/s. Terraform retains the quoted 890 MiB/s
+disk setting. At the quoted rate, provisioning 480 instead would save
+about $16.40 per month. Use only compute costs for `HOURLY_USD`.
+Run `terraform -chdir=infrastructure/gcp test` with Terraform 1.7+ for
+mocked plan checks.
 
 ## Select a runner
 

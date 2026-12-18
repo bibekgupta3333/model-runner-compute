@@ -11,7 +11,7 @@ variable "region" {
 variable "zone" {
   type        = string
   default     = ""
-  description = "A zone offering C4. Defaults to zone a in the selected region."
+  description = "A zone offering N4. Defaults to zone a in the selected region."
 }
 
 variable "name" {
@@ -25,19 +25,19 @@ variable "name" {
 
 variable "instance_type" {
   type    = string
-  default = "c4-highmem-8"
+  default = "n4-custom-12-256000-ext"
   validation {
-    condition     = can(regex("^c4-(highmem|standard|highcpu)-(2|4|8)$", var.instance_type))
-    error_message = "Select a C4 CPU VM with 2, 4 or 8 vCPUs."
+    condition     = var.instance_type == "n4-custom-12-256000-ext"
+    error_message = "GCP requires N4 with 12 vCPUs and 250 GiB extended memory."
   }
 }
 
 variable "disk_gb" {
   type    = number
-  default = 200
+  default = 500
   validation {
-    condition     = var.disk_gb >= 40 && floor(var.disk_gb) == var.disk_gb
-    error_message = "Supply a whole number of GiB, at least 40 for the OS and model cache."
+    condition     = var.disk_gb == 500
+    error_message = "GCP requires a 500 GiB Hyperdisk Balanced boot disk."
   }
 }
 

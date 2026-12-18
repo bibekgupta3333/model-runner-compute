@@ -55,6 +55,8 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate
+      - if: matrix.cloud == 'gcp'
+        run: terraform test
 
   release:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

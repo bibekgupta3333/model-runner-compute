@@ -11,6 +11,7 @@ import time
 
 ENV = os.environ
 AWS_TYPE = "r8i.2xlarge"
+GCP_TYPE = "n4-custom-12-256000-ext"
 REGIONS = {"aws": "us-east-2", "gcp": "us-central1", "azure": "eastus"}
 FILES = ["scripts/bootstrap.sh", "scripts/release.sh", "scripts/idle.py", "client.py",
          "benchmark.py", "cost_report.py", "compose.yaml", "compose.sglang.yaml",
@@ -51,6 +52,11 @@ def variables(cloud: str, previous: dict) -> dict:
         raise ValueError("SPOT is AWS-only")
     if cloud == "gcp" and not values.get("project_id"):
         raise ValueError("Set PROJECT_ID")
+    if cloud == "gcp":
+        if values.setdefault("instance_type", GCP_TYPE) != GCP_TYPE:
+            raise ValueError(f"GCP requires INSTANCE_TYPE={GCP_TYPE}")
+        if values.setdefault("disk_gb", 500) != 500:
+            raise ValueError("GCP requires DISK_GB=500")
     if not values.get("client_cidr", "").endswith("/32") or ipaddress.IPv4Network(values["client_cidr"]).prefixlen != 32:
         raise ValueError("Set CLIENT_CIDR to your public IPv4/32")
     key = Path(ENV["SSH_KEY"]).expanduser()
@@ -153,6 +159,13 @@ def main(action: str) -> None:
             hardware = sp.check_output([*ssh, "cat /sys/class/dmi/id/product_name && nproc"], text=True)
             if hardware.split() != [AWS_TYPE, "8"]:
                 raise ValueError(f"AWS releases require {AWS_TYPE} with 8 enabled vCPUs")
+        if cloud == "gcp":
+            machine = sp.check_output([*ssh, "curl -fsS --max-time 5 --noproxy '*' "
+                                       "-H 'Metadata-Flavor: Google' "
+                                       "http://metadata.google.internal/computeMetadata/v1/instance/machine-type"],
+                                      text=True).strip().split("/")[-1]
+            if machine != GCP_TYPE:
+                raise ValueError(f"GCP releases require {GCP_TYPE}")
         gateway = "keep" if direct else str(config["gateway"]).lower()
         upload(ssh, [engine, model, host, gateway, idle])
         return

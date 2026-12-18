@@ -2,7 +2,8 @@
 
 ## Resource planning
 
-Select a machine with at most 12 vCPUs and 200 GB RAM. Leave memory and CPU
+Use r8i.2xlarge on AWS and [12-vCPU N4 with 250 GiB](deployment.md#google-compute-engine-n4)
+on Google Cloud. Leave memory and CPU
 for the OS, Docker and other services. Docker quotas limit the container
 and do not resize a VM. No GPU or GPU drivers are needed.
 

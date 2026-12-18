@@ -3,8 +3,8 @@
 ## Investigation
 
 The repository starts with a README and no application dependencies. The
-first milestone is a single-host chat API that runs on CPU within
-12 vCPUs and 200 GB of RAM. Use the [official Ollama image](https://docs.ollama.com/docker)
+first milestone is a single-host chat API using the
+[provider-specific VM sizes](deployment.md). Use the [official Ollama image](https://docs.ollama.com/docker)
 for model management and its [OpenAI-compatible endpoint](https://docs.ollama.com/api/openai-compatibility)
 to avoid maintaining a second HTTP server. Start with
 [Qwen2.5 0.5B](https://ollama.com/library/qwen2.5:0.5b), an Apache 2.0

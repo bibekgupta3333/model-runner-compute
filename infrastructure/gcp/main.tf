@@ -46,9 +46,12 @@ resource "google_compute_instance" "runner" {
   boot_disk {
     auto_delete = true
     initialize_params {
-      image = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64"
-      type  = "hyperdisk-balanced"
-      size  = var.disk_gb
+      image            = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64"
+      type             = "hyperdisk-balanced"
+      size             = var.disk_gb
+      provisioned_iops = 6000
+      # Quoted disk allocation. A 12-vCPU N4 can use up to 480 MiB/s.
+      provisioned_throughput = 890
     }
   }
 

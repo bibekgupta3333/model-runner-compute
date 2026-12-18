@@ -5,7 +5,7 @@ The manual steps below apply to existing hosts.
 
 ## Prepare the host
 
-Use a CPU-only Ubuntu VM (up to 12 vCPUs and 200 GB RAM) with enough memory for the model and its context, persistent
+Use a [supported CPU-only Ubuntu VM](deployment.md) with enough memory for the model and its context, persistent
 disk space for Docker images and weights, and outbound HTTPS for downloads.
 A private VM may need NAT. Install [Docker Engine and the Compose plugin](https://docs.docker.com/engine/install/ubuntu/)
 using Engine 28+ for [loopback isolation](https://docs.docker.com/engine/network/port-publishing/). Install GNU Make and Python 3.10+. Check that your account can run `docker info`

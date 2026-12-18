@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Set Google Compute Engine to the 12-vCPU, 250 GiB extended-memory N4
+  profile with a 500 GiB Hyperdisk Balanced and added mocked plan tests.
+
 - Restricted AWS provisioning and releases to r8i.2xlarge with 8 vCPUs
   and 64 GiB RAM, including Spot deployments.
 
