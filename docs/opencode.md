@@ -1,5 +1,8 @@
 # Connect OpenCode to the CPU VM
 
+For short, tool-free replies on the same AWS instance, use
+[`opencode --agent runner-ec2-fast`](ec2-fast.md).
+
 For a local, tool-free draft while the VM is busy, see
 [the Mac CPU quick launcher](fast-mac.md). It uses a smaller model.
 

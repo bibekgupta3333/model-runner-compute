@@ -18,6 +18,7 @@ check:
 	$(COMPOSE) config --format json | python3 check_config.py
 
 test: check
+	docker compose -f compose.ec2-fast.yaml config --quiet
 	docker compose -f compose.nginx.yaml config --quiet
 	COLIBRI_GGUF=/tmp/example.gguf COLI_API_KEY=test docker compose -f compose.colibri.yaml config --quiet
 	COLIBRI_GGUF=/tmp/example.gguf COLI_API_KEY=test docker compose -f compose.colibri.yaml -f compose.colibri.local.yaml config --quiet

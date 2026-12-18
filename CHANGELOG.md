@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added an optional Qwen2.5-Coder 0.5B EC2 service, authenticated
+  `/fast/v1` route and `runner-ec2-fast` OpenCode agent alongside Colibri.
+
 - Separated OpenCode skill instructions from Runner-Fast questions and
   added a five-turn local benchmark for repeated greetings and topic changes.
 

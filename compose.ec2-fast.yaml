@@ -1,0 +1,44 @@
+name: model-runner-ec2-fast
+services:
+  fast:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:b5197d09c3a2c93bd2b8348b4e9c1080975213ed101f3af1b96276f27ab9a30b
+    restart: unless-stopped
+    cpus: 8
+    cpu_shares: 256
+    healthcheck:
+      interval: 3s
+    mem_limit: 2g
+    memswap_limit: 2g
+    ports:
+      - "127.0.0.1:8083:8080"
+    volumes:
+      - ./qwen2.5-coder-0.5b-instruct-q4_0.gguf:/model.gguf:ro
+      - ./fast.token:/fast.token:ro
+      - ./fast.jinja:/fast.jinja:ro
+    command:
+      - --jinja
+      - --chat-template-file
+      - /fast.jinja
+      - -m
+      - /model.gguf
+      - --alias
+      - qwen2.5-coder-0.5b
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --api-key-file
+      - /fast.token
+      - --no-ui
+      - -ngl
+      - "0"
+      - -np
+      - "1"
+      - -c
+      - "8192"
+      - -t
+      - "${FAST_THREADS:-8}"
+      - -tb
+      - "8"
+      - --temp
+      - "0"

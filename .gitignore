@@ -11,3 +11,7 @@ nginx/private/
 *.tfplan
 .deployment/
 crash.log
+*.gguf
+*.gguf.partial
+/fast.token
+/fast.jinja

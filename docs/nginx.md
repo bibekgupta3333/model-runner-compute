@@ -10,6 +10,7 @@ Restrict ingress before deploying. Keep 8000, 11434 and 30000 on loopback.
 | `https://IP:8443/v1` or `https://IP:8443/colibri/v1` | Colibri |
 | `https://IP:8443/ollama/v1` | Ollama |
 | `https://IP:8443/sglang/v1` | SGLang |
+| `https://IP:8443/fast/v1` | [Optional EC2 fast runner](ec2-fast.md) on loopback port 8083 |
 
 Only the models and chat/completions paths are forwarded. The shared
 gateway key grants access to all configured runners. Streaming is unbuffered.

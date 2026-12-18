@@ -1,5 +1,6 @@
 """Install or undo the workspace-only OpenCode overlay without copying any secrets."""
 import argparse
+from ipaddress import IPv4Address
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("install", "restore"))
     parser.add_argument("--fast", action="store_true", help="also register the optional Mac CPU agent")
+    parser.add_argument("--ec2-fast", type=IPv4Address, metavar="IP",
+                        help="register the fast agent on your trusted EC2 gateway")
     args = parser.parse_args()
     path = ROOT / "opencode.json"
     backup = STATE / "previous.json"
@@ -50,6 +53,22 @@ def main() -> None:
         fast = json.loads((ROOT / "scripts/opencode-fast.json").read_text())
         for section in ("provider", "agent"):
             overlay[section].update(fast[section])
+    if args.ec2_fast:
+        if not (ROOT / "nginx/private/client.token").is_file():
+            parser.error("missing gateway client token")
+        model = "qwen2.5-coder-0.5b"
+        overlay["provider"]["ec2-fast"] = {
+            "name": "EC2 CPU", "npm": "@ai-sdk/openai-compatible",
+            "options": {"baseURL": f"https://{args.ec2_fast}:8443/fast/v1",
+                        "apiKey": "{file:./nginx/private/client.token}"},
+            "models": {model: {"name": "Qwen2.5 Coder 0.5B (EC2)",
+                               "limit": {"context": 8192, "output": 768}}},
+        }
+        fast = json.loads((ROOT / "scripts/opencode-fast.json").read_text())
+        agent = fast["agent"]["runner-fast"]
+        agent.update(model=f"ec2-fast/{model}", description="Short answers on EC2 without tools",
+                     prompt=agent["prompt"].replace("a local coding assistant", "an EC2 coding assistant"))
+        overlay["agent"]["runner-ec2-fast"] = agent
     for key in ("provider", "agent"):
         if config.get(key, {}).keys() & overlay[key].keys():
             parser.error(f"existing {key} would be overwritten")
