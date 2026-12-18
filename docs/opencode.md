@@ -6,8 +6,14 @@ Colibri bearer key. Set the context budget to 8,192 tokens for standalone
 Compose or 262,144 for the AWS r8i.2xlarge release. For the public gateway
 use `https://IP:8443/v1` and its client token. Allow 8,192 output tokens
 within the AWS context window. Start a fresh session after changing limits.
-The Ollama
-discovery instructions below apply only to port 11434.
+
+For a large tool catalog, use a dedicated agent with a small tool set.
+On workstations with the `colibri` agent configured, start it with
+`opencode --agent colibri`. Selecting the model alone keeps the current
+agent's tool definitions. Keep the tool list and initial instructions
+stable across turns to benefit from cached prefixes.
+
+The Ollama discovery instructions below apply only to port 11434.
 
 ## Prepare the VM
 

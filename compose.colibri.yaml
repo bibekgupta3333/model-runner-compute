@@ -10,6 +10,7 @@ services:
     restart: "on-failure:3"
     environment:
       OMP_NUM_THREADS: "${COLIBRI_CPUS:-4}"
+      COLI_PREFIX_STORE_MB: "${COLI_PREFIX_STORE_MB:-}"
       COLI_API_KEY: ${COLI_API_KEY:?Set a private Colibri API key}
     ports:
       - "127.0.0.1:8000:8000"

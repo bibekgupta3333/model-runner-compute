@@ -7,9 +7,15 @@ all eight vCPUs, no Docker memory limit and 262,144 tokens shared between
 input and output. The FP16 attention cache can use 24 GiB at full context.
 Memory is shared with Linux and Nginx. Use streaming for long CPU requests.
 
+The AWS release budgets an additional 10 GiB for reusable prompt prefixes.
+At 96 KiB per token, a 90,650-token prefix needs about 8.3 GiB. Reuse
+depends on matching tokens from the start and available cached blocks.
+Cold prompts still require processing. Restarting the engine clears the cache.
+
 Standalone Compose defaults to four CPUs, 26 GiB RAM and 8,192 tokens.
 To match the AWS release on the same hardware, export `COLIBRI_CPUS=8`,
-`COLIBRI_MEMORY=0` and `COLIBRI_CONTEXT=262144` before starting Compose.
+`COLIBRI_MEMORY=0`, `COLIBRI_CONTEXT=262144` and `COLI_PREFIX_STORE_MB=10240`
+before starting Compose.
 Both profiles use 128 expert slots per layer. Other model families may require
 a different binary, prompt template and resource plan.
 

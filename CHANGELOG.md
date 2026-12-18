@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Increased the AWS Colibri prefix cache budget to 10 GiB for long OpenCode
+  sessions that share prompt prefixes across requests.
+
 - Enabled the full 262,144-token Qwen context, all eight vCPUs and uncapped
   container memory for Colibri releases on AWS r8i.2xlarge.
 
