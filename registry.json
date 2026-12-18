@@ -1,0 +1,6 @@
+{
+  "qwen2.5:0.5b": {"default": "ollama", "engines": {"ollama": "qwen2.5:0.5b"}},
+  "qwen3-coder-30b": {"default": "colibri", "engines": {"colibri": "qwen3-coder-30b", "ollama": "qwen3-coder:30b"}},
+  "qwen3-coder:30b": {"default": "ollama", "engines": {"ollama": "qwen3-coder:30b"}},
+  "Qwen/Qwen2.5-Coder-1.5B-Instruct": {"default": "sglang", "engines": {"sglang": "Qwen/Qwen2.5-Coder-1.5B-Instruct"}}
+}

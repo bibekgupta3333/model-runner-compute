@@ -2,6 +2,12 @@
 
 ## Project Structure
 
+`deploy.py` manages dedicated VMs via `infrastructure/{aws,gcp,azure}`,
+`registry.json` and `scripts/`. Keep state, plans and private files out of
+Git. Validate each changed Terraform root with `terraform fmt -check`,
+`terraform init -backend=false` and `terraform validate`. Keep cloud tests
+separate from offline unit tests. Record cleanup after live tests.
+
 `compose.colibri.yaml` builds the CPU engine from `colibri/Dockerfile`
 on the target VM. Keep its key and host paths out of version control.
 `benchmark.py` measures live streams separately from offline tests.

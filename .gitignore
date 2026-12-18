@@ -4,3 +4,10 @@ __pycache__/
 *.py[cod]
 .venv/
 nginx/private/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+.deployment/
+crash.log

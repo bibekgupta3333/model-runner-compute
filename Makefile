@@ -24,3 +24,8 @@ test: check
 	docker compose -f compose.sglang.yaml config --quiet
 	$(COMPOSE) --env-file .env.vm.example config --format json | python3 check_config.py
 	python3 -m unittest discover -s tests -v
+
+CLOUD_ACTIONS = plan deploy release status logs verify benchmark stop start destroy
+.PHONY: $(CLOUD_ACTIONS)
+$(CLOUD_ACTIONS):
+	@python3 deploy.py $@

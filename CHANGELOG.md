@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added Terraform for AWS, Google Cloud and Azure, SSH releases, model-based
+  engine selection, GitHub Actions validation and manual deployment.
+- Added host status, optional idle shutdown and comparable JSONL benchmarks
+  with optional compute cost estimates.
+
 - Added an optional authenticated Nginx HTTPS gateway on port 8443 for
   Colibri, Ollama and SGLang, with restricted routes and streaming support.
 

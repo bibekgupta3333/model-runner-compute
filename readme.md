@@ -5,6 +5,10 @@ Linux VM, [SGLang on Intel Xeon](docs/sglang.md) for a Hugging Face
 checkpoint, or [Colibri](docs/colibri.md) for Qwen3-Coder 30B GGUF.
 Check the model license before use.
 
+Use [Terraform deployment](docs/deployment.md) to create a dedicated AWS,
+GCP or Azure VM, select a model and measure inference cost. Start with
+`make plan CLOUD=aws` after configuring your SSH key and source CIDR.
+
 For external access on AWS, Google Cloud or Azure, configure the
 [Nginx HTTPS gateway](docs/nginx.md) on port 8443. Runner ports stay private.
 

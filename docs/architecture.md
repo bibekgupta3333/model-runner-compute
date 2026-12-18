@@ -1,5 +1,14 @@
 # Architecture
 
+## Managed deployment
+
+`deploy.py` calls a Terraform root under `infrastructure/` to create one
+dedicated VM and restricted ingress. After cloud-init, it sends an explicit
+file list over SSH. The host runs Docker Compose under `/opt/model-runner`.
+`registry.json` selects a runner at deployment time. Switching engines stops
+the previous managed project and keeps its cache. Only the selected engine
+is expected to answer on the optional gateway. See [operations](deployment.md).
+
 ```text
 Laptop client or OpenCode
     │  HTTP on 127.0.0.1:11434

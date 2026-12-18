@@ -1,5 +1,8 @@
 # Run inference on a Linux VM
 
+For new dedicated VMs use the [automated deployment guide](deployment.md).
+The manual steps below apply to existing hosts.
+
 ## Prepare the host
 
 Use a CPU-only Ubuntu VM (up to 12 vCPUs and 200 GB RAM) with enough memory for the model and its context, persistent

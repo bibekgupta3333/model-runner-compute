@@ -17,7 +17,8 @@ until traffic, hardware, authentication and cost requirements are known.
 
 ## Work breakdown
 
-Items 1–10 are complete for the laptop release. Cloud validation remains open.
+Items 1–10 are complete for the laptop release. See the
+[cloud deployment results](deployment.md#validation) for the next milestone.
 
 | ID | Depends on | Work and acceptance check |
 |---|---|---|
@@ -34,3 +35,25 @@ Items 1–10 are complete for the laptop release. Cloud validation remains open.
 
 Before a cloud rollout, repeat the smoke test on the selected VM and measure latency, peak memory and cost with
 representative prompts. Cloud deployment requires a project, zone and budget.
+
+## Multi-cloud release work breakdown
+
+The implementation uses Terraform for provider-specific resources and a
+shared SSH bootstrap on Ubuntu 24.04 after cloud-init completes. Keeping
+model downloads outside Terraform lets operators retry a failed deployment
+without replacing the VM. Use a dedicated VM per deployment.
+
+| Phase | Deliverable | Acceptance |
+|---|---|---|
+| P0.1 | Shared controller and bootstrap | Same commands on all clouds, secrets excluded from uploads |
+| P0.2 | EC2 | Plan, launch isolated Spot VM, run inference, destroy and check inventory |
+| P0.3 | Compute Engine | Format and validate Terraform, document project and zone constraints |
+| P0.4 | Azure VM | Format and validate Terraform, document subscription and region constraints |
+| P1.5 | Model registry | Resolve model to a compatible runner before provisioning |
+| P1.6 | GitHub Actions | Test pull requests, manually release to an approved SSH host |
+| P1.7 | Operations | Report health and memory, test optional idle shutdown without stopping active hosts |
+| P2.8 | Measurement | Same streamed prompt on each host, report timing and compute cost per million tokens |
+
+AWS on-demand quota was occupied during initial testing. Use a separate
+Spot quota for disposable tests. A Spot interruption can terminate the VM.
+Keep the existing inference server outside Terraform state.
