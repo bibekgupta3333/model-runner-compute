@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "colibri-quick": {
+      "description": "Answer from supplied text without tools",
+      "mode": "primary",
+      "prompt": "Answer concisely using the supplied text. Ask for missing code or logs. You cannot inspect files, run commands, or make changes.",
+      "permission": { "*": "deny" }
+    }
+  }
+}

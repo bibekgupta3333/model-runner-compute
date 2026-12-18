@@ -8,13 +8,16 @@ input and output. The FP16 attention cache can use 24 GiB at full context.
 Memory is shared with Linux and Nginx. Use streaming for long CPU requests.
 
 The AWS release budgets an additional 10 GiB for reusable prompt prefixes.
+It saves turns of at least 128 tokens and stores prefixes in 32-token blocks.
+These settings help when OpenCode interrupts a coding task with another request.
 At 96 KiB per token, a 90,650-token prefix needs about 8.3 GiB. Reuse
 depends on matching tokens from the start and available cached blocks.
 Cold prompts still require processing. Restarting the engine clears the cache.
 
 Standalone Compose defaults to four CPUs, 26 GiB RAM and 8,192 tokens.
 To match the AWS release on the same hardware, export `COLIBRI_CPUS=8`,
-`COLIBRI_MEMORY=0`, `COLIBRI_CONTEXT=262144` and `COLI_PREFIX_STORE_MB=10240`
+`COLIBRI_MEMORY=0`, `COLIBRI_CONTEXT=262144`, `COLI_PREFIX_STORE_MB=10240`,
+`COLI_PREFIX_STORE_BLOCK=32` and `COLI_PARK_MIN=128`
 before starting Compose.
 Both profiles use 128 expert slots per layer. Other model families may require
 a different binary, prompt template and resource plan.
@@ -99,6 +102,20 @@ discovery returned 401. Authenticated discovery, chat, streaming and a
 structured tool call passed. The test inspected the call without executing it.
 
 ## Measurements on r8i.2xlarge
+
+Run `python3 benchmark.py --port 8000 --model qwen3-coder-30b --alternating`
+with the backend key exported as above. Sample 3 introduces a 566-token
+prompt and sample 5 repeats it after a short coding question. Start with a
+fresh cache for a cold measurement. The benchmark reports end-to-end
+`tokens_per_s` and estimates `decode_tokens_per_s` after the first text chunk.
+Streaming may combine tokens in a chunk.
+
+On AWS, sample 5 dropped from 11.21 s to 5.01 s for the same 96 generated
+tokens after tuning prefix reuse. Time to first text fell from 6.408 s
+to 0.012 s. Decode alone measured 19.77 and 19.01 tokens/s respectively.
+This measures a cache hit. A new long prompt still needs a full first pass.
+
+### Earlier engine comparison
 
 Three sequential requests per engine used a repeated binary-search prompt
 and 64 output tokens. Time to first text starts before HTTP submission.

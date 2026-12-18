@@ -11,6 +11,8 @@ services:
     environment:
       OMP_NUM_THREADS: "${COLIBRI_CPUS:-4}"
       COLI_PREFIX_STORE_MB: "${COLI_PREFIX_STORE_MB:-}"
+      COLI_PREFIX_STORE_BLOCK: "${COLI_PREFIX_STORE_BLOCK:-256}"
+      COLI_PARK_MIN: "${COLI_PARK_MIN:-1024}"
       COLI_API_KEY: ${COLI_API_KEY:?Set a private Colibri API key}
     ports:
       - "127.0.0.1:8000:8000"

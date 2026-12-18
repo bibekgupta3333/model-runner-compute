@@ -50,6 +50,8 @@ case "$engine" in
             export COLIBRI_CPUS="$(nproc)" COLIBRI_MEMORY=0 COLIBRI_CONTEXT=262144
             # 90,650 tokens at 96 KiB/token need about 8.3 GiB of reusable KV.
             export COLI_PREFIX_STORE_MB=10240
+            # Reuse short coding turns after another request takes the slot.
+            export COLI_PREFIX_STORE_BLOCK=32 COLI_PARK_MIN=128
         fi
         digest=1194192cf2a187eb02722edcc3f77b11d21f537048ce04b67ccf8ba78863006a
         if [[ ! -f $COLIBRI_GGUF ]]; then

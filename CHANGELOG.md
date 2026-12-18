@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Enabled smaller prefix blocks and shorter cached turns on AWS Colibri.
+  Added `benchmark.py --alternating` and separate decode throughput estimates.
+
+- Added an optional `colibri-quick` OpenCode profile for questions that
+  need no tools or repository access.
+
 - Increased the AWS Colibri prefix cache budget to 10 GiB for long OpenCode
   sessions that share prompt prefixes across requests.
 

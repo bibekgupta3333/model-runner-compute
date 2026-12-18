@@ -13,9 +13,33 @@ On workstations with the `colibri` agent configured, start it with
 agent's tool definitions. Keep the tool list and initial instructions
 stable across turns to benefit from cached prefixes.
 
+## Quick questions without tools
+
+When the question includes the relevant code, the optional
+[`colibri-quick` agent](../scripts/opencode-quick.json) skips tool definitions.
+It cannot inspect or edit files, run commands or call MCP servers. Project
+instructions and conversation history still count toward the prompt.
+
+From the repository root with an existing `aws-colibri` provider, run
+the following command. Replace the model ID if your provider has a
+different name. This example uses OpenCode 1.19.6.
+
+```sh
+OPENCODE_CONFIG="$PWD/scripts/opencode-quick.json" \
+  opencode run --agent colibri-quick -m aws-colibri/qwen3-coder-30b \
+  --title "Quick question" 'Explain why Python evaluates 0.1 + 0.2 != 0.3.'
+```
+
+The override applies only to that command. Omit `run`, the title and the
+question to start interactive chat. Use your usual coding agent for
+repository work. Smaller prompts reduce input processing time without
+changing the model's output speed.
+
+## Ollama
+
 The Ollama discovery instructions below apply only to port 11434.
 
-## Prepare the VM
+### Prepare the VM
 
 [Ollama’s OpenCode guide](https://docs.ollama.com/integrations/opencode)
 calls for at least 64K tokens of context. The laptop smoke test uses a
@@ -36,7 +60,7 @@ Large prompts can take substantial time on CPU. Start with a small task.
 After a request, run `docker compose exec ollama ollama ps` on the VM to
 check the loaded model, processor and context size.
 
-## Connect from your laptop
+### Connect from your laptop
 
 Stop any laptop runner using port 11434 with `make down`. Open the
 [SSH tunnel](vm.md#connect-from-your-workstation) and leave it running.
