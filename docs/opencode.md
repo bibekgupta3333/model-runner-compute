@@ -1,5 +1,8 @@
 # Connect OpenCode to the CPU VM
 
+For a local, tool-free draft while the VM is busy, see
+[the Mac CPU quick launcher](fast-mac.md). It uses a smaller model.
+
 For a workspace profile that includes automatic tool selection and
 response caching, see the [local optimizer](optimizer.md). The following
 instructions also support connecting directly to the VM.

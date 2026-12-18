@@ -19,6 +19,12 @@ sending the source file to the model.
 
 ## Start on a laptop
 
+For short, tool-free OpenCode questions on Apple Silicon, see
+[the fast Mac runner](docs/fast-mac.md). Start it once with
+`python3 scripts/fast_mac.py start`, then ask `./quick "Explain Python generators"`.
+
+### Docker laptop profile
+
 Install Docker Engine 28+ with Compose 2.30+ (Docker Desktop on macOS),
 GNU Make and Python 3.10+. Start Docker. No pip packages are required.
 

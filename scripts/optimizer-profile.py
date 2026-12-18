@@ -19,6 +19,7 @@ def save(path: Path, text: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("install", "restore"))
+    parser.add_argument("--fast", action="store_true", help="also register the optional Mac CPU agent")
     args = parser.parse_args()
     path = ROOT / "opencode.json"
     backup = STATE / "previous.json"
@@ -45,6 +46,10 @@ def main() -> None:
     config = json.loads(original or "{}")
     overlay = json.loads((ROOT / "scripts/opencode-optimizer.json").read_text())
     overlay["provider"]["runner"]["options"]["apiKey"] = "{file:./.deployment/optimizer/client.token}"
+    if args.fast:
+        fast = json.loads((ROOT / "scripts/opencode-fast.json").read_text())
+        for section in ("provider", "agent"):
+            overlay[section].update(fast[section])
     for key in ("provider", "agent"):
         if config.get(key, {}).keys() & overlay[key].keys():
             parser.error(f"existing {key} would be overwritten")

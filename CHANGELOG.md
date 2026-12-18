@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added an optional authenticated Mac CPU runner, `runner-fast` OpenCode
+  agent, `./quick` launcher and fresh-prompt latency benchmark.
+
 - Added an authenticated loopback optimizer, optional macOS login service
   and reversible OpenCode project settings. Added tool selection, local MLX
   routing, exact response replay and opt-in prefix preloading.

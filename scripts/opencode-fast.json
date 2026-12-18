@@ -1,0 +1,28 @@
+{
+  "provider": {
+    "mac-cpu": {
+      "name": "Mac CPU",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:8082/v1",
+        "apiKey": "{file:~/Library/Application Support/local.model-runner.quick/client.token}"
+      },
+      "models": {
+        "qwen-fast": {
+          "name": "Qwen2.5 Coder 0.5B (local)",
+          "limit": { "context": 8192, "output": 768 }
+        }
+      }
+    }
+  },
+  "agent": {
+    "runner-fast": {
+      "mode": "primary",
+      "model": "mac-cpu/qwen-fast",
+      "temperature": 0,
+      "description": "Short local answers without tools, using the smaller Mac model",
+      "prompt": "You are a coding assistant. Respond with concise, correct answers. Preserve requested names. For code requests return a single code block. Put tests after the definitions. You have no tools.",
+      "permission": { "*": "deny" }
+    }
+  }
+}
