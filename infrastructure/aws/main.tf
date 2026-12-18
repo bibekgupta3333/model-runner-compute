@@ -103,12 +103,12 @@ resource "aws_instance" "runner" {
     ignore_changes = [ami, associate_public_ip_address]
     precondition {
       condition = (
-        data.aws_ec2_instance_type.runner.default_vcpus <= 12 &&
-        data.aws_ec2_instance_type.runner.memory_size <= 200000000000 / 1048576 &&
+        data.aws_ec2_instance_type.runner.default_vcpus == 8 &&
+        data.aws_ec2_instance_type.runner.memory_size == 65536 &&
         contains(data.aws_ec2_instance_type.runner.supported_architectures, "x86_64") &&
         try(length(data.aws_ec2_instance_type.runner.gpus), 0) == 0
       )
-      error_message = "Select an x86_64 CPU-only instance with at most 12 vCPUs and 200 GB RAM."
+      error_message = "AWS requires a CPU-only r8i.2xlarge with 8 vCPUs and 64 GiB RAM."
     }
   }
 }

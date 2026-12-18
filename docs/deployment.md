@@ -50,8 +50,10 @@ AWS or GCP. Terraform inputs persist locally between plans. A plan writes
 the selected variables even if you skip apply. Keep model selection in
 your shell for subsequent releases.
 
-For an inexpensive AWS test use `INSTANCE_TYPE=t3.large DISK_GB=40
-SPOT=true` with the small model. Spot is opt-in. A one-time Spot VM
+AWS requires `r8i.2xlarge` (8 vCPUs, 64 GiB RAM) for tests and production.
+If a saved configuration uses another size, set `INSTANCE_TYPE=r8i.2xlarge`
+and review the plan before applying. Never fall back to another instance type.
+Spot is opt-in with `SPOT=true`. A one-time Spot VM
 terminates on interruption and loses the boot disk. Retry another zone
 if capacity is unavailable. Destroy remaining resources even after a failed
 deployment. For durable deployments, leave Spot disabled.
@@ -138,7 +140,8 @@ time and CPU credit surcharges. Repeated short prompts favor cache hits.
 
 ## Validation
 
-[Recorded AWS sample](benchmarks/aws-t3-large.jsonl) on a two-vCPU
+The [historical AWS sample](benchmarks/aws-t3-large.jsonl) predates the
+r8i.2xlarge requirement. The earlier test on a two-vCPU
 t3.large Spot host in us-east-2a with 40 GiB gp3 and Qwen2.5 0.5B yielded
 14.416 warm tokens/s. At the observed Spot rate of USD 0.0281/hour,
 that projects to USD 0.54 per million output tokens. This short test

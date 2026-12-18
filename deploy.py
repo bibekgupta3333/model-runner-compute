@@ -10,6 +10,7 @@ import tarfile
 import time
 
 ENV = os.environ
+AWS_TYPE = "r8i.2xlarge"
 REGIONS = {"aws": "us-east-2", "gcp": "us-central1", "azure": "eastus"}
 FILES = ["scripts/bootstrap.sh", "scripts/release.sh", "scripts/idle.py", "client.py",
          "benchmark.py", "cost_report.py", "compose.yaml", "compose.sglang.yaml",
@@ -44,6 +45,8 @@ def variables(cloud: str, previous: dict) -> dict:
         if key == "DISK_GB":
             value = int(value)
         values[key.lower()] = value
+    if cloud == "aws" and values.setdefault("instance_type", AWS_TYPE) != AWS_TYPE:
+        raise ValueError(f"AWS requires INSTANCE_TYPE={AWS_TYPE} (8 vCPUs, 64 GiB RAM)")
     if cloud != "aws" and ENV.get("SPOT") == "true":
         raise ValueError("SPOT is AWS-only")
     if cloud == "gcp" and not values.get("project_id"):
@@ -146,6 +149,10 @@ def main(action: str) -> None:
             time.sleep(5)
         else:
             raise RuntimeError("SSH unavailable. Check access and retry release or destroy.")
+        if cloud == "aws":
+            hardware = sp.check_output([*ssh, "cat /sys/class/dmi/id/product_name && nproc"], text=True)
+            if hardware.split() != [AWS_TYPE, "8"]:
+                raise ValueError(f"AWS releases require {AWS_TYPE} with 8 enabled vCPUs")
         gateway = "keep" if direct else str(config["gateway"]).lower()
         upload(ssh, [engine, model, host, gateway, idle])
         return

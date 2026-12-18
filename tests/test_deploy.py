@@ -8,6 +8,29 @@ import deploy
 
 
 class DeploymentTests(unittest.TestCase):
+    @patch.dict(os.environ, {}, clear=True)
+    def test_aws_rejects_other_sizes(self) -> None:
+        with self.assertRaisesRegex(ValueError, "r8i.2xlarge"):
+            deploy.variables("aws", {"instance_type": "t3.large"})
+        os.environ.update(INSTANCE_TYPE="r7i.2xlarge", SPOT="true")
+        with self.assertRaisesRegex(ValueError, "r8i.2xlarge"):
+            deploy.variables("aws", {})
+
+    @patch.dict(os.environ, {"CLOUD": "aws", "HOST": "192.0.2.1", "SSH_KEY": "key",
+                             "KNOWN_HOSTS": "hosts"}, clear=True)
+    @patch("deploy.upload")
+    @patch("deploy.sp.check_output")
+    @patch("deploy.sp.run")
+    def test_aws_release_checks_hardware(self, run, output, upload) -> None:
+        run.return_value.returncode = 0
+        for output.return_value in ("r7i.2xlarge\n8", "r8i.2xlarge\n4"):
+            with self.assertRaisesRegex(ValueError, "r8i.2xlarge"):
+                deploy.main("release")
+        upload.assert_not_called()
+        output.return_value = "r8i.2xlarge\n8"
+        deploy.main("release")
+        upload.assert_called_once()
+
     def test_routing(self) -> None:
         self.assertEqual(deploy.select("qwen3-coder-30b")[0], "colibri")
         self.assertEqual(deploy.select("qwen3-coder-30b", "ollama")[1], "qwen3-coder:30b")
@@ -25,6 +48,8 @@ class DeploymentTests(unittest.TestCase):
             for cloud in deploy.REGIONS:
                 config = deploy.variables(cloud, {"project_id": "demo"} if cloud == "gcp" else {})
                 self.assertEqual(config["region"], deploy.REGIONS[cloud])
+                if cloud == "aws":
+                    self.assertEqual(config["instance_type"], "r8i.2xlarge")
                 self.assertFalse(config["gateway"])
                 self.assertEqual(config["ssh_public_key"], "public test key")
             os.environ["CLIENT_CIDR"] = "0.0.0.0/0"

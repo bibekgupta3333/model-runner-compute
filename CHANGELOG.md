@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Restricted AWS provisioning and releases to r8i.2xlarge with 8 vCPUs
+  and 64 GiB RAM, including Spot deployments.
+
 - Added Terraform for AWS, Google Cloud and Azure, SSH releases, model-based
   engine selection, GitHub Actions validation and manual deployment.
 - Added host status, optional idle shutdown and comparable JSONL benchmarks

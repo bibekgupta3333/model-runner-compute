@@ -16,6 +16,10 @@ variable "region" {
 variable "instance_type" {
   type    = string
   default = "r8i.2xlarge"
+  validation {
+    condition     = var.instance_type == "r8i.2xlarge"
+    error_message = "AWS requires r8i.2xlarge (8 vCPUs, 64 GiB RAM)."
+  }
 }
 
 variable "disk_gb" {
