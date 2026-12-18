@@ -8,11 +8,27 @@ import unittest
 from unittest.mock import patch
 
 from scripts.fast_mac import command, TOKEN
-from scripts.quick_bench import check
+from scripts.quick_bench import check, conversation, test_command_ok as command_ok
 from scripts.quick_checks import checked_code, needs_check
 
 
 class QuickTests(unittest.TestCase):
+    def test_repository_command(self) -> None:
+        self.assertTrue(command_ok("make test runs the tests in `tests/`."))
+        self.assertFalse(command_ok("Navigate to the `tests/` directory and run make test"))
+        self.assertFalse(command_ok("cd tests && make test"))
+        self.assertFalse(command_ok("make test starts the service"))
+
+    def test_conversation_detects_repeated_greetings(self) -> None:
+        event = json.dumps(dict(sessionID="same", type="text", part={"text": "Hello!"}))
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, event)) as run, \
+                patch("builtins.print"):
+            self.assertFalse(conversation())
+        self.assertEqual(run.call_count, 5)
+        self.assertNotIn("--session", run.call_args_list[0].args[0])
+        for call in run.call_args_list[1:]:
+            self.assertEqual(call.args[0][-3:-1], ["--session", "same"])
+
     def test_quick_isolates_stdin_and_keeps_global_instructions(self) -> None:
         def launch(args, *, env, stdin):
             self.assertIs(stdin, subprocess.DEVNULL)
@@ -35,9 +51,10 @@ class QuickTests(unittest.TestCase):
     def test_auth_cpu_and_agent_scope(self) -> None:
         args = command()
         for flag, expected in (("--host", "127.0.0.1"), ("--device", "none"),
-                               ("-ngl", "0"), ("--api-key-file", str(TOKEN))):
+                               ("-ngl", "0"), ("--temp", "0"), ("--api-key-file", str(TOKEN))):
             self.assertEqual(args[args.index(flag) + 1], expected)
         profile = json.loads(Path("scripts/opencode-fast.json").read_text())
+        self.assertTrue(profile["agent"]["runner-fast"]["prompt"].startswith("You are Runner-Fast"))
         self.assertNotIn("default_agent", profile)
         self.assertEqual(profile["agent"]["runner-fast"]["permission"], {"*": "deny"})
         self.assertEqual(profile["provider"]["mac-cpu"]["options"]["baseURL"],

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Separated OpenCode skill instructions from Runner-Fast questions and
+  added a five-turn local benchmark for repeated greetings and topic changes.
+
 - Added an optional authenticated Mac CPU runner, `runner-fast` OpenCode
   agent, `./quick` launcher and fresh-prompt latency benchmark.
 

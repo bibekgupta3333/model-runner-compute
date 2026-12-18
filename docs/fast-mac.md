@@ -59,6 +59,18 @@ requests and sends the question to your cloud instance.
 
 ## Measurement and removal
 
+Run `python3 scripts/quick_bench.py --conversation` after installing the
+profile to check five turns in one regular OpenCode session. Inspect the
+printed answers as well as the keyword checks. The 0.5B model can repeat
+suggestions and invent details.
+
+The Mac server defaults to temperature zero when clients omit it.
+The Mac chat template separates a recognized skills preamble from the
+first question and adds short reminders for project questions. It keeps
+the conversation history. To upgrade an existing runner, run
+`python3 scripts/fast_mac.py stop`, then `python3 scripts/fast_mac.py start`,
+reinstall the profile as above and open a new OpenCode session.
+
 The benchmark generates a new function name for each prompt, disconnects
 stdin and counts process startup and retries. It parses the returned
 Python and checks for a direct sum and a matching literal assertion

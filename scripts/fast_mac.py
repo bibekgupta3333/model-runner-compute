@@ -20,6 +20,36 @@ SERVER = HOME / ("llama-" + BUILD) / "llama-server"
 TOKEN = HOME / "client.token"
 MODEL = HOME / "model.gguf"
 PORT = 8082
+# Keep the OpenCode plugin preamble in a separate user turn. Never promote
+# user-supplied text to a system message.
+CHAT_TEMPLATE = r"""
+{%- set system = messages[0].content if messages[0].role == 'system' else '' -%}
+{%- set fast = system.startswith('You are Runner-Fast') -%}
+{%- set marker = '</EXTREMELY_IMPORTANT>' -%}
+{%- for m in messages -%}
+    {%- set text = m.content -%}
+    {%- if fast and m.role == 'user' -%}
+        {%- if loop.index == 2 and text.startswith('<EXTREMELY_IMPORTANT>') and marker in text -%}
+            {%- set end = text.split(marker)[0]|length + marker|length -%}
+            {{- '<|im_start|>user\n' + text[:end] + '<|im_end|>\n' -}}
+            {%- set text = text[end:] -%}
+        {%- endif -%}
+        {%- if loop.last and (loop.index > 2 or text != m.content) -%}
+            {%- set words = text.lower().strip(' ?.!,').split() -%}
+            {%- set project = 'repo' in words or 'repository' in words or 'project' in words or 'here' in words -%}
+            {%- if project and ('test' in words or 'tests' in words) -%}
+                {{- '<|im_start|>system\nGive the command only when asked how to run tests. From the repository root run make test.<|im_end|>\n' -}}
+            {%- elif project -%}
+                {{- '<|im_start|>system\nYou are a helpful assistant. Answer the user directly in one short sentence. This repository runs CPU models with Docker (make up), tests (make test), and benchmarks (python3 scripts/quick_bench.py).<|im_end|>\n' -}}
+            {%- else -%}
+                {{- '<|im_start|>system\nAnswer the latest request directly. Preserve requested names. Put tests after definitions. You have no tools.<|im_end|>\n' -}}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endif -%}
+    {{- '<|im_start|>' + m.role + '\n' + text + '<|im_end|>\n' -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}{{- '<|im_start|>assistant\n' -}}{%- endif -%}
+""".strip()
 ASSETS = (
     (HOME / "runtime.tgz",
      f"https://github.com/ggml-org/llama.cpp/releases/download/{BUILD}/llama-{BUILD}-bin-macos-arm64.tar.gz",
@@ -74,6 +104,7 @@ def ready() -> bool:
 def command() -> list[str]:
     return [str(SERVER), "-m", str(MODEL), "--device", "none", "-ngl", "0",
             "--no-op-offload", "--no-mmproj", "--no-ui", "--jinja",
+            "--chat-template", CHAT_TEMPLATE, "--temp", "0",
             "--host", "127.0.0.1", "--port", str(PORT), "--api-key-file", str(TOKEN),
             "--alias", "qwen-fast", "-t", "6", "-tb", "8", "-c", "8192",
             "-np", "1", "--cache-ram", "32"]
