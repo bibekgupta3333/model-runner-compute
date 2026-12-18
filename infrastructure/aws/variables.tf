@@ -58,3 +58,9 @@ variable "client_cidr" {
     error_message = "Provide a single trusted IPv4 client address with /32."
   }
 }
+
+variable "acme_http" {
+  type        = bool
+  default     = false
+  description = "Allow Certbot HTTP-01 validation on port 80 for a public gateway."
+}

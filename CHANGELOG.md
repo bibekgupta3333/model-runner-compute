@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added optional AWS HTTP-01 validation and a Certbot renewal hook for
+  publicly trusted HTTPS on the inference gateway's Elastic IP.
+
 - Added opt-in public IPv4 access for the AWS HTTPS gateway. SSH remains
   limited to the configured workstation.
 

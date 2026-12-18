@@ -11,6 +11,7 @@ run "private_gateway" {
   command = plan
   variables {
     public_gateway = false
+    acme_http      = true
   }
   plan_options {
     target = [aws_security_group.runner]
@@ -28,6 +29,7 @@ run "public_https_only" {
   }
   variables {
     public_gateway = true
+    acme_http      = false
   }
   assert {
     condition = length(aws_security_group.runner.ingress) == 2 && alltrue([
@@ -38,5 +40,20 @@ run "public_https_only" {
       )
     ])
     error_message = "Only HTTPS may be open to all IPv4 clients."
+  }
+}
+
+run "public_acme" {
+  command = plan
+  plan_options {
+    target = [aws_security_group.runner]
+  }
+  variables {
+    public_gateway = true
+    acme_http      = true
+  }
+  assert {
+    condition     = toset([for rule in aws_security_group.runner.ingress : rule.from_port if contains(rule.cidr_blocks, "0.0.0.0/0")]) == toset([80, 8443])
+    error_message = "Only validation and HTTPS may be public."
   }
 }

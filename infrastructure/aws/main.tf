@@ -48,12 +48,12 @@ resource "aws_security_group" "runner" {
   vpc_id      = data.aws_vpc.default.id
 
   dynamic "ingress" {
-    for_each = var.gateway ? [22, 8443] : [22]
+    for_each = var.gateway ? (var.public_gateway && var.acme_http ? [22, 80, 8443] : [22, 8443]) : [22]
     content {
       protocol    = "tcp"
       from_port   = ingress.value
       to_port     = ingress.value
-      cidr_blocks = [ingress.value == 8443 && var.public_gateway ? "0.0.0.0/0" : var.client_cidr]
+      cidr_blocks = [ingress.value != 22 && var.public_gateway ? "0.0.0.0/0" : var.client_cidr]
     }
   }
 

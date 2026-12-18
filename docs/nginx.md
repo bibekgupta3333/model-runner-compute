@@ -69,6 +69,33 @@ For OpenCode, trust the server certificate in the client runtime and use
 the matching base URL, bearer key and model ID. Keep SSH available as a
 fallback if the client cannot trust a private certificate.
 
+## Publicly trusted AWS IP certificate
+
+For an existing public AWS gateway, put `{"acme_http":true}` in the ignored
+`infrastructure/aws/acme.auto.tfvars.json` and apply the AWS Terraform plan.
+Keep this setting for renewals. With both gateway flags enabled, it opens
+TCP 80 for Certbot's temporary HTTP-01 listener. Leave that port unused
+between validations. Inference remains on HTTPS port 8443.
+
+Copy `nginx/certbot-deploy.sh` to the VM and run these commands from its
+directory. Set IP to the Elastic IP. The hook targets `/opt/model-runner`.
+
+```sh
+sudo snap install --classic certbot
+sudo /snap/bin/certbot certonly --standalone --preferred-profile shortlived \
+  --ip-address "$IP" --cert-name model-runner
+hook=/etc/letsencrypt/renewal-hooks/deploy/model-runner
+sudo install -m 755 certbot-deploy.sh "$hook"
+sudo env RENEWED_LINEAGE=/etc/letsencrypt/live/model-runner "$hook"
+sudo /snap/bin/certbot renew --cert-name model-runner --dry-run --run-deploy-hooks
+systemctl list-timers snap.certbot.renew.timer
+```
+
+[Let's Encrypt IP certificates](https://letsencrypt.org/2026/03/11/shorter-certs-certbot)
+last about six days. Keep the renewal timer active and check expiry after
+VM downtime. On clients, omit `--cacert` from the verification command above
+and use system trust. Keep the bearer token.
+
 ## Maintenance
 
 Run `openssl x509 -in nginx/private/tls.crt -noout -enddate` on the VM.
