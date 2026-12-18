@@ -2,7 +2,11 @@
 
 For [Colibri](colibri.md), use an OpenAI-compatible chat provider at
 `http://127.0.0.1:8000/v1` with model ID `qwen3-coder-30b` and the
-Colibri bearer key. Set the context budget to 8,192 tokens. The Ollama
+Colibri bearer key. Set the context budget to 8,192 tokens for standalone
+Compose or 262,144 for the AWS r8i.2xlarge release. For the public gateway
+use `https://IP:8443/v1` and its client token. Allow 8,192 output tokens
+within the AWS context window. Start a fresh session after changing limits.
+The Ollama
 discovery instructions below apply only to port 11434.
 
 ## Prepare the VM

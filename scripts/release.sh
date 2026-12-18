@@ -45,6 +45,10 @@ case "$engine" in
     colibri)
         file=compose.colibri.yaml port=8000
         export COLIBRI_GGUF=/opt/model-runner/qwen3-coder.gguf
+        if [[ $(cat /sys/class/dmi/id/product_name 2>/dev/null || true) == r8i.2xlarge ]]; then
+            # Dedicated instance. Zero removes the Docker memory limit.
+            export COLIBRI_CPUS="$(nproc)" COLIBRI_MEMORY=0 COLIBRI_CONTEXT=262144
+        fi
         digest=1194192cf2a187eb02722edcc3f77b11d21f537048ce04b67ccf8ba78863006a
         if [[ ! -f $COLIBRI_GGUF ]]; then
             curl --retry 3 -fLsS "https://registry.ollama.ai/v2/library/qwen3-coder/blobs/sha256:$digest" -o weights.partial

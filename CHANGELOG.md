@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Enabled the full 262,144-token Qwen context, all eight vCPUs and uncapped
+  container memory for Colibri releases on AWS r8i.2xlarge.
+
 - Added optional AWS HTTP-01 validation and a Certbot renewal hook for
   publicly trusted HTTPS on the inference gateway's Elastic IP.
 

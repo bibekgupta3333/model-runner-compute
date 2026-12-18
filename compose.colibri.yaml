@@ -4,11 +4,12 @@ services:
     build: ./colibri
     image: mrc-colibri:3f367b9
     pull_policy: never
-    cpus: 4
-    mem_limit: 26g
-    memswap_limit: 26g
+    cpus: ${COLIBRI_CPUS:-4}
+    mem_limit: ${COLIBRI_MEMORY:-26g}
+    memswap_limit: ${COLIBRI_MEMORY:-26g}
     restart: "on-failure:3"
     environment:
+      OMP_NUM_THREADS: "${COLIBRI_CPUS:-4}"
       COLI_API_KEY: ${COLI_API_KEY:?Set a private Colibri API key}
     ports:
       - "127.0.0.1:8000:8000"
@@ -24,7 +25,7 @@ services:
       - |
         python3 coli import /weights/model.gguf --out /tmp/model --mode link
         exec python3 coli serve --model /tmp/model --model-id qwen3-coder-30b \
-          --gpu none --host 0.0.0.0 --port 8000 --ctx 8192 --cap 128
+          --gpu none --host 0.0.0.0 --port 8000 --ctx ${COLIBRI_CONTEXT:-8192} --cap 128
     healthcheck:
       test:
         - CMD

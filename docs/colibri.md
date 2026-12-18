@@ -1,9 +1,16 @@
 # Colibri on CPU
 
 The [pinned Colibri source](https://github.com/JustVugg/colibri/tree/3f367b9bd0b426db1856948c0df94219e1b1a0b7)
-builds the Qwen engine for the host CPU. This deployment serves
-Qwen3-Coder-30B-A3B Q4_K_M with four CPUs, 26 GiB RAM, an 8,192-token
-context and 128 expert slots per layer. Other model families may require
+builds the Qwen engine for the host CPU. On a dedicated AWS r8i.2xlarge,
+`scripts/release.sh` serves Qwen3-Coder-30B-A3B Q4_K_M with eight threads,
+all eight vCPUs, no Docker memory limit and 262,144 tokens shared between
+input and output. The FP16 attention cache can use 24 GiB at full context.
+Memory is shared with Linux and Nginx. Use streaming for long CPU requests.
+
+Standalone Compose defaults to four CPUs, 26 GiB RAM and 8,192 tokens.
+To match the AWS release on the same hardware, export `COLIBRI_CPUS=8`,
+`COLIBRI_MEMORY=0` and `COLIBRI_CONTEXT=262144` before starting Compose.
+Both profiles use 128 expert slots per layer. Other model families may require
 a different binary, prompt template and resource plan.
 
 ## Small local test on Apple Silicon
