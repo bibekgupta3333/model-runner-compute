@@ -1,5 +1,9 @@
 # Connect OpenCode to the CPU VM
 
+For a workspace profile that includes automatic tool selection and
+response caching, see the [local optimizer](optimizer.md). The following
+instructions also support connecting directly to the VM.
+
 For [Colibri](colibri.md), use an OpenAI-compatible chat provider at
 `http://127.0.0.1:8000/v1` with model ID `qwen3-coder-30b` and the
 Colibri bearer key. Set the context budget to 8,192 tokens for standalone

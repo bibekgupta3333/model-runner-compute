@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added an authenticated loopback optimizer, optional macOS login service
+  and reversible OpenCode project settings. Added tool selection, local MLX
+  routing, exact response replay and opt-in prefix preloading.
+- Added validated Python call migration previews and explicit local edits.
+- Added repeatable stream replay benchmarks and an isolated AWS comparison
+  of Colibri prompt lookup decoding.
+
 - Enabled smaller prefix blocks and shorter cached turns on AWS Colibri.
   Added `benchmark.py --alternating` and separate decode throughput estimates.
 

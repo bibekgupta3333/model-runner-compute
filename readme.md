@@ -12,6 +12,11 @@ GCP or Azure VM, select a model and measure inference cost. Start with
 For external access on AWS, Google Cloud or Azure, configure the
 [Nginx HTTPS gateway](docs/nginx.md) on port 8443. Runner ports stay private.
 
+For OpenCode, use the [local optimizer](docs/optimizer.md) to trim tool
+catalogs, route small requests to [MLX](docs/mlx.md), and replay eligible
+responses. [Preview a Python call migration](docs/edit-calls.md) without
+sending the source file to the model.
+
 ## Start on a laptop
 
 Install Docker Engine 28+ with Compose 2.30+ (Docker Desktop on macOS),
