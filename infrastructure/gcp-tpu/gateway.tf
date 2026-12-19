@@ -57,6 +57,16 @@ resource "google_cloud_run_v2_service" "gateway" {
           value = env.value
         }
       }
+      # Keep worker and compiler cache credentials independent of client key rotations.
+      env {
+        name = "WORKER_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.api.secret_id
+            version = "1"
+          }
+        }
+      }
       env {
         name = "API_TOKEN"
         value_source {

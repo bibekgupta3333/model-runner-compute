@@ -63,7 +63,7 @@ variable "extra_env" {
   type        = map(string)
   default     = {}
   validation {
-    condition     = !contains(keys(var.extra_env), "API_TOKEN")
+    condition     = length(setintersection(keys(var.extra_env), ["API_TOKEN", "WORKER_SECRET"])) == 0
     error_message = "Use Secret Manager for the API token."
   }
 }

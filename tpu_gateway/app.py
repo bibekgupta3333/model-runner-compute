@@ -16,7 +16,7 @@ from google.cloud import tasks_v2
 from google.oauth2 import id_token
 import httpx
 
-from .state import FirestoreStore, Lifecycle
+from .state import HOURS, FirestoreStore, Lifecycle
 
 
 def dispatch(env: dict) -> None:
@@ -144,6 +144,8 @@ def create_app(env=None, life=None, enqueue=dispatch, transport=None) -> FastAPI
 
     def control(operation: str, gateway: Lifecycle):
         phase, _, notify = gateway.request(operation)
+        if phase == "closed":
+            raise HTTPException(403, f"TPU available daily {HOURS}")
         if notify:
             wake()
         return JSONResponse(gateway.status(), status_code=200 if phase in ("ready", "stopped") else 202)
@@ -170,6 +172,9 @@ def create_app(env=None, life=None, enqueue=dispatch, transport=None) -> FastAPI
             phase, ip, notify = await asyncio.to_thread(gateway.request, "chat", lease)
             if notify:
                 await asyncio.to_thread(wake)
+            if phase == "closed":
+                return JSONResponse({"error": {"type": "outside_hours",
+                                                "message": f"TPU available daily {HOURS}"}}, 403)
             if phase == "ready":
                 break
             if phase != "starting" or time.monotonic() >= deadline:

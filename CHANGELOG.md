@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Limited TPU inference to 7 AM through 2:30 PM New York time daily.
+  The scheduler retires active and queued workers at closing.
+
 - Added a [Mac-deployed Google Cloud TPU gateway](docs/gcp-tpu.md)
   with model profiles, authenticated FastAPI streaming, automatic worker
   startup, idle shutdown and [cleanup instructions](docs/gcp-tpu-cleanup.md).

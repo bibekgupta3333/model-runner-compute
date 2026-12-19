@@ -63,6 +63,9 @@ def api(url: str, path: str, data: dict | None = None) -> dict:
         with urlopen(req, timeout=120) as res:
             return json.load(res)
     except HTTPError as exc:
+        if exc.code == 403 and path in ("/warm", "/v1/chat/completions"):
+            from tpu_gateway.state import HOURS
+            raise SystemExit(f"TPU unavailable. Serving hours are {HOURS} daily.") from None
         raise SystemExit(f"{path} returned HTTP {exc.code}. Check Cloud Run logs and /status.") from None
 
 

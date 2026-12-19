@@ -32,7 +32,7 @@ class Adapter:
         self.owner = hashlib.sha256(f"{self.parent}/{self.name}".encode()).hexdigest()[:24]
 
         def derive(label: str) -> str:
-            return hmac.new(env["API_TOKEN"].encode(), f"{self.owner}:{label}".encode(),
+            return hmac.new(env["WORKER_SECRET"].encode(), f"{self.owner}:{label}".encode(),
                             hashlib.sha256).hexdigest()
 
         self.token = derive("worker")

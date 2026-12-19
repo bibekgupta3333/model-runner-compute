@@ -4,6 +4,22 @@ This is a separate Terraform stack from the N4 CPU VM. Docker builds the
 Cloud Run image on your Mac. All serving and scheduling use Google Cloud.
 No CI workflow, AWS credentials or local model server is involved.
 
+## Daily availability
+
+The TPU accepts requests daily from **7 AM until 2:30 PM New York time**.
+The gateway uses `America/New_York` and follows daylight saving time.
+Opening allows on-demand startup. The worker still shuts down after ten
+idle minutes. At closing, chat and warm return HTTP 403. The next
+minute-by-minute scheduler check cancels queued starts and deletes the
+worker even during a stream. Google may take several minutes to finish
+deletion. Status, model discovery and manual stop remain available.
+Check `python3 tpu.py status` for `open_now` and `hours`.
+
+Keep the original randomly generated Secret Manager version 1 enabled.
+The worker and compilation cache use it independently of the latest client
+key. After changing the client key in Secret Manager, redeploy to refresh
+Cloud Run instances and the private token file used by OpenCode.
+
 ## Before deploying
 
 Use a billing-enabled project, Google Cloud CLI, Terraform 1.6+, Python

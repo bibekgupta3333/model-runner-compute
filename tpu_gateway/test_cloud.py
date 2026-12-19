@@ -18,7 +18,7 @@ class AdapterTests(unittest.TestCase):
     def setUp(self) -> None:
         env = patch.dict(os.environ, {
             "STACK_NAME": "test-stack", "MODEL": "qwen3-coder-30b", "PROVISIONING": "flex",
-            "PROJECT_NUMBER": "123",
+            "PROJECT_NUMBER": "123", "WORKER_SECRET": "b" * 64,
             "MAX_MINUTES": "120", "PROJECT_ID": "test-project", "ZONE": "us-west4-a",
             "REGION": "us-west4", "API_TOKEN": "client-" + "a" * 48, "BUCKET": "test-models",
             "NETWORK": "test-net", "SUBNETWORK": "test-subnet", "TPU_TAG": "test-worker",

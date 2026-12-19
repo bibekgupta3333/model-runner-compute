@@ -1,3 +1,4 @@
+from datetime import datetime
 import unittest
 from unittest.mock import Mock, patch
 
@@ -20,7 +21,7 @@ class LifecycleTests(unittest.TestCase):
     def setUp(self) -> None:
         self.adapter = Mock(model="test", revision="rev", token="worker-token")
         self.adapter.inspect.return_value = ("absent", "")
-        self.now = 10
+        self.now = datetime.fromisoformat("2026-01-15T12:00:00+00:00").timestamp()
         self.life = Lifecycle(Memory(), self.adapter, 600, lambda: self.now)
 
     def start(self):
@@ -32,6 +33,39 @@ class LifecycleTests(unittest.TestCase):
         self.adapter.create.assert_called_once()
         self.adapter.inspect.return_value = ("ready", "10.0.0.1")
         self.assertEqual(self.life.tick(), "ready")
+
+    def test_local_hours_and_daylight_saving(self):
+        for date, start in (("2026-01-15", 12), ("2026-07-15", 11)):
+            opening = datetime.fromisoformat(f"{date}T{start}:00:00+00:00").timestamp()
+            for offset, expected in [(-1, False), (0, True), (26999, True), (27000, False)]:
+                self.now = opening + offset
+                self.assertEqual(self.life.status()["open_now"], expected)
+
+    def test_close_interrupts_worker_and_reopens(self):
+        self.start()
+        self.now += 26999
+        self.life.request("chat", "stream")
+        self.now += 1
+        self.assertEqual(self.life.tick(), "delete")
+        self.adapter.delete.assert_called_once()
+        self.adapter.inspect.return_value = ("absent", "")
+        self.assertEqual(self.life.tick(), "stopped")
+        self.now += 86400 - 27000
+        self.assertEqual(self.life.request("chat")[0], "starting")
+
+    def test_close_before_submission(self):
+        self.life.request("warm")
+        self.now += 27000
+        self.assertEqual(self.life.tick(), "stopped")
+        self.adapter.create.assert_not_called()
+        wake = Mock()
+        with TestClient(create_app({"API_TOKEN": "test"}, self.life, wake)) as client:
+            client.headers.update({"Authorization": "Bearer test"})
+            body = {"model": "test", "messages": [{"role": "user", "content": "hi"}]}
+            self.assertEqual(client.post("/warm").status_code, 403)
+            self.assertEqual(client.post("/v1/chat/completions", json=body).status_code, 403)
+            wake.assert_not_called()
+            self.assertEqual(client.post("/stop").status_code, 202)
 
     def test_idle_drain_and_expire(self):
         self.start()

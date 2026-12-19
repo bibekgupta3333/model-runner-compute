@@ -1,7 +1,18 @@
 """One Firestore document coordinates every Cloud Run replica for a stack."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import time
 import uuid
 from typing import Callable
+
+ZONE = ZoneInfo("America/New_York")
+HOURS = "07:00-14:30 America/New_York"
+
+
+def within_hours(timestamp: float) -> bool:
+    local = datetime.fromtimestamp(timestamp, ZONE)
+    return 420 <= local.hour * 60 + local.minute < 870
+
 
 BOOT_SECONDS = 1200
 REQUEST_SECONDS = 960
@@ -51,6 +62,7 @@ class Lifecycle:
     def status(self) -> dict:
         def read(doc, now):
             return dict(state=doc["state"], model=self.adapter.model,
+                        hours=HOURS, open_now=within_hours(now),
                         active_requests=len(doc["leases"]), idle_minutes=self.idle // 60,
                         paused=doc.get("paused", False), detail=doc.get("detail", ""))
 
@@ -67,6 +79,8 @@ class Lifecycle:
                 if doc["state"] != "stopping":
                     doc.update(state="stopping", detail="Stop requested")
                 return doc["state"], "", True
+            if not within_hours(now):
+                return "closed", "", False
             if doc["state"] == "stopping":
                 return "stopping", "", False
             if doc.get("paused") and operation != "warm":
@@ -113,6 +127,11 @@ class Lifecycle:
         def decide(doc, now):
             if doc.get("owner") != owner or doc["locked_until"] <= now:
                 return "busy"
+            if not within_hours(now):
+                # Closing time overrides active leases and pending capacity requests.
+                doc["leases"] = {}
+                if doc["state"] in ("starting", "ready"):
+                    doc.update(state="stopping", detail="Outside serving hours")
             phase = doc["state"]
             if phase in ("starting", "ready") and doc.get("revision") != self.adapter.revision:
                 doc.update(state="stopping", detail="Configuration changed")
