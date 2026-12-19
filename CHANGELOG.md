@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a [Mac-deployed Google Cloud TPU gateway](docs/gcp-tpu.md)
+  with model profiles, authenticated FastAPI streaming, automatic worker
+  startup, idle shutdown and [cleanup instructions](docs/gcp-tpu-cleanup.md).
+
 - Recorded [four-chip TPU v5e measurements](docs/benchmarks/tpu-v5e-4.md)
   for Qwen3-Coder 30B FP8, including first-content delays and decode speed.
 

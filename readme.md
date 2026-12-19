@@ -1,6 +1,10 @@
 # Model Runner Compute
 
-Run a private, CPU-only chat API with Docker. Use Ollama on a laptop or
+For on-demand inference, [deploy the TPU gateway from your Mac](docs/gcp-tpu.md).
+Cloud Run accepts authenticated OpenAI-compatible requests and starts a
+vLLM TPU worker when needed. See [shutdown and resource removal](docs/gcp-tpu-cleanup.md).
+
+For a CPU-only chat API, run Docker. Use Ollama on a laptop or
 Linux VM, [SGLang on Intel Xeon](docs/sglang.md) for a Hugging Face
 checkpoint, or [Colibri](docs/colibri.md) for Qwen3-Coder 30B GGUF.
 Check the model license before use.

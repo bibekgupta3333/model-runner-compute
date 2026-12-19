@@ -47,3 +47,23 @@ The model answered five of six Python expressions correctly. It gave
 even squares for `[x*x for x in range(6) if x%2]`. Generated functions
 were not executed. OpenCode, WAN latency, tool calls, concurrency and
 long contexts were outside this test.
+
+## Flex-start through Cloud Run
+
+A separate Mac-to-HTTPS trial used the [TPU gateway](../gcp-tpu.md)
+with the same model and server settings. The Flex-start request took
+about 6 minutes 50 seconds to reach observed readiness with a partially
+populated weight cache. This includes provisioning and polling time.
+Both the API and the standalone OpenCode agent answered 6 × 7 correctly.
+
+| Binary search, 96 tokens | First content (s) | Total (s) | Decode tokens/s |
+|---|---:|---:|---:|
+| First request after readiness | 16.400 | 17.039 | 148.70 |
+| Identical repeat | 0.293 | 0.936 | 147.74 |
+
+The original two warm-ups left gaps. Short probes with 15, 21, 31
+and 151 input tokens returned first content in 0.25–0.33 seconds.
+Probes with 56 and 101 tokens took 16.56 and 17.13 seconds. These
+observations motivated the five prompt sizes now used during startup.
+The table predates that change. Other input lengths and models may
+behave differently.

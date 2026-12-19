@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+httpx>=0.28,<1
+google-auth[requests]>=2.40,<3
+google-cloud-firestore>=2.20,<3
+google-cloud-tasks>=2.19,<3

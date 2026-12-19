@@ -1,0 +1,11 @@
+*
+!__init__.py
+!app.py
+!state.py
+!cloud.py
+!profiles.json
+!requirements.txt
+!worker/
+!worker/**
+**/test*.py
+**/__pycache__/

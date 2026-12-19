@@ -1,0 +1,10 @@
+output "registry" { value = google_artifact_registry_repository.images.registry_uri }
+output "secret_id" { value = google_secret_manager_secret.api.secret_id }
+output "bucket" { value = google_storage_bucket.models.name }
+output "url" { value = local.enabled ? local.url : "" }
+output "zone" { value = var.zone }
+output "name" { value = var.name }
+output "database" { value = google_firestore_database.state.name }
+output "queue" { value = google_cloud_tasks_queue.work.name }
+output "network" { value = google_compute_network.private.name }
+output "tpu_service_account" { value = google_service_account.sa["worker"].email }
