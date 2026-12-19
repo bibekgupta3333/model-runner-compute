@@ -155,12 +155,13 @@ def configure(args: argparse.Namespace) -> dict:
             raise SystemExit("Pass --project PROJECT_ID for the first deployment")
         cfg = {"project_id": args.project_id, "name": args.name or "runner-tpu",
                "model": "qwen3-coder-30b", "provisioning": "flex"}
-    for key in ("model", "provisioning", "idle_minutes", "max_minutes"):
+    cfg.pop("idle_minutes", None)
+    for key in ("model", "provisioning", "scheduled", "max_minutes"):
         if getattr(args, key) is not None:
             cfg[key] = getattr(args, key)
     validate_profile(cfg["model"], profiles()[cfg["model"]])
-    if not 1 <= cfg.get("idle_minutes", 10) < cfg.get("max_minutes", 120) <= 10080:
-        raise SystemExit("Require 1 <= idle minutes < max minutes <= 10080")
+    if not 1 <= cfg.get("max_minutes", 1140) <= 10080:
+        raise SystemExit("Require 1 <= max minutes <= 10080")
     return cfg
 
 
@@ -174,7 +175,8 @@ def main() -> None:
     parser.add_argument("--name")
     parser.add_argument("--model", choices=profiles().keys())
     parser.add_argument("--provisioning", choices=["flex", "on-demand"])
-    parser.add_argument("--idle-minutes", type=int)
+    parser.add_argument("--scheduled", action=argparse.BooleanOptionalAction,
+                        help="keep a dedicated TPU throughout serving hours, including idle time")
     parser.add_argument("--max-minutes", type=int)
     parser.add_argument("--confirm", help="project/stack name required for permanent destruction")
     parser.add_argument("--wait", action="store_true", help="poll /status after warm")
@@ -238,7 +240,8 @@ def main() -> None:
         credentials(cfg, out)
         overlay(url, cfg["model"])
     if args.action == "ask":
-        warm(url, True)
+        if api(url, "/status")["state"] != "ready":
+            raise SystemExit("Worker not ready. Check status or run python3 tpu.py warm --wait.")
         ask(cfg["model"], args.question)
     elif args.action == "stop":
         stop(url)

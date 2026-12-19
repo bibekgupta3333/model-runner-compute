@@ -44,10 +44,10 @@ class FirestoreStore:
 class Lifecycle:
     """All mutations use transactions. Only the tick lock holder touches the TPU API."""
 
-    def __init__(self, store, adapter, idle_seconds: int, clock: Callable = time.time):
+    def __init__(self, store, adapter, scheduled: bool, clock: Callable = time.time):
         self.store = store
         self.adapter = adapter
-        self.idle = idle_seconds
+        self.scheduled = scheduled
         self.clock = clock
 
     def _update(self, change: Callable):
@@ -63,10 +63,14 @@ class Lifecycle:
         def read(doc, now):
             return dict(state=doc["state"], model=self.adapter.model,
                         hours=HOURS, open_now=within_hours(now),
-                        active_requests=len(doc["leases"]), idle_minutes=self.idle // 60,
+                        active_requests=len(doc["leases"]), scheduled=self.scheduled,
                         paused=doc.get("paused", False), detail=doc.get("detail", ""))
 
         return self._update(read)
+
+    def _start(self, doc: dict, now: float) -> None:
+        doc.update(state="starting", revision=self.adapter.revision, paused=False,
+                   started=now, detail="Waiting for worker", submitted=False, failure=False)
 
     def request(self, operation: str, lease: str = "") -> tuple[str, str, bool]:
         """Return phase, private address (only with a lease), and whether to wake a task."""
@@ -86,14 +90,14 @@ class Lifecycle:
             if doc.get("paused") and operation != "warm":
                 return "paused", "", False
             if doc["state"] in ("stopped", "failed"):
-                doc.update(state="starting", revision=self.adapter.revision, paused=False,
-                           started=now, detail="Waiting for worker", submitted=False, failure=False)
+                if operation != "warm":
+                    return doc["state"], "", False
+                self._start(doc, now)
                 wake = True
             if doc["revision"] != self.adapter.revision:
                 doc.update(state="stopping", detail="Model changed. Retry after shutdown.")
                 return "stopping", "", True
             if doc["state"] == "ready":
-                doc["last"] = now
                 if lease:
                     doc["leases"] = {**doc["leases"], lease: now + REQUEST_SECONDS}
                     return "ready", doc["ip"], False
@@ -105,7 +109,6 @@ class Lifecycle:
         def finish(doc, now):
             if lease in doc["leases"]:
                 doc["leases"] = {k: v for k, v in doc["leases"].items() if k != lease}
-                doc["last"] = now
                 if unhealthy and doc["state"] == "ready":
                     doc.update(state="starting", started=now, detail="Checking worker")
 
@@ -132,14 +135,15 @@ class Lifecycle:
                 doc["leases"] = {}
                 if doc["state"] in ("starting", "ready"):
                     doc.update(state="stopping", detail="Outside serving hours")
+            elif (self.scheduled and not doc.get("paused") and observed == "absent"
+                  and doc["state"] in ("stopped", "failed") and now >= doc.get("retry_at", 0)):
+                self._start(doc, now)
             phase = doc["state"]
             if phase in ("starting", "ready") and doc.get("revision") != self.adapter.revision:
                 doc.update(state="stopping", detail="Configuration changed")
                 phase = "stopping"
             if phase == "ready":
-                if not doc["leases"] and now - doc["last"] >= self.idle:
-                    doc.update(state="stopping", detail="Idle timeout")
-                elif observed == "ready":
+                if observed == "ready":
                     doc["ip"] = ip
                     return "ready"
                 else:
@@ -149,7 +153,7 @@ class Lifecycle:
                 if missing or now - doc["started"] >= BOOT_SECONDS or observed in ("failed", "deleting"):
                     doc.update(state="stopping", detail="Worker failed or timed out", failure=True)
                 elif observed == "ready":
-                    doc.update(state="ready", last=now, ip=ip, detail="")
+                    doc.update(state="ready", ip=ip, detail="")
                     return "ready"
                 elif observed == "absent" and not doc.get("submitted"):
                     # Persist intent before the RPC. A lost response must not duplicate creation.
@@ -164,9 +168,12 @@ class Lifecycle:
                 return "draining"
             if observed == "absent":
                 paused = doc.get("paused", False)
-                if doc.get("failure") or doc["state"] == "failed":
+                if doc["state"] == "failed":
+                    return "failed"
+                if doc.get("failure"):
                     doc.clear()
-                    doc.update(state="failed", paused=paused, detail="Worker failed or timed out")
+                    doc.update(state="failed", paused=paused, retry_at=now + 900,
+                               detail="Worker failed or timed out")
                     return "failed"
                 doc.clear()
                 doc.update(state="stopped", paused=paused)

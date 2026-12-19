@@ -21,7 +21,7 @@ python3 tpu.py status
 Stop pauses new chat requests, lets active leases drain and waits for
 deletion of both the VM and Flex-start request. Deletion can take several
 minutes. A stopped and paused gateway requires `python3 tpu.py warm`
-to resume. Normal idle shutdown leaves automatic startup enabled.
+to resume. The pause persists across scheduled starts. An idle worker keeps billing until stopped or the serving window closes.
 A request that times out can still have created resources. Verify in GCP.
 
 ```sh

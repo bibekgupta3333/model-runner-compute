@@ -39,7 +39,7 @@ resource "google_cloud_run_v2_service" "gateway" {
           ZONE                = var.zone
           STACK_NAME          = var.name
           MODEL               = var.model
-          IDLE_MINUTES        = tostring(var.idle_minutes)
+          SCHEDULED           = tostring(var.scheduled)
           MAX_MINUTES         = tostring(var.max_minutes)
           PROVISIONING        = var.provisioning
           SERVICE_URL         = local.url

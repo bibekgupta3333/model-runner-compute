@@ -31,18 +31,15 @@ variable "model" {
   default = "qwen3-coder-30b"
 }
 
-variable "idle_minutes" {
-  type    = number
-  default = 10
-  validation {
-    condition     = var.idle_minutes >= 1 && floor(var.idle_minutes) == var.idle_minutes
-    error_message = "Use a positive whole number of idle minutes."
-  }
+variable "scheduled" {
+  description = "Automatically provision a dedicated worker throughout serving hours."
+  type        = bool
+  default     = false
 }
 
 variable "max_minutes" {
   type    = number
-  default = 120
+  default = 1140
   validation {
     condition     = var.max_minutes >= 1 && var.max_minutes <= 10080 && floor(var.max_minutes) == var.max_minutes
     error_message = "Use a whole number of minutes from 1 to 10080."

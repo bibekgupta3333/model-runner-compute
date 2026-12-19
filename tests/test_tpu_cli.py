@@ -29,7 +29,7 @@ class TpuCliTests(unittest.TestCase):
         self.assertEqual(tpu.TOKEN.stat().st_mode & 0o777, 0o600)
 
     def test_deploy_guards(self) -> None:
-        for flag in (["--project", "other"], ["--name", "other"], ["--idle-minutes", "120"]):
+        for flag in (["--project", "other"], ["--name", "other"], ["--max-minutes", "0"]):
             with patch("sys.argv", ["tpu.py", "deploy", *flag]), patch.object(tpu, "run") as run:
                 with self.assertRaises(SystemExit):
                     tpu.main()
@@ -51,12 +51,13 @@ class TpuCliTests(unittest.TestCase):
             tpu.stop("https://example.org")
             self.assertEqual(api.call_count, 2)
 
-    def test_ask_waits_and_selects_configured_model(self) -> None:
+    def test_ask_checks_ready_and_selects_configured_model(self) -> None:
         with patch("sys.argv", ["tpu.py", "ask", "Hello"]), \
                 patch.object(tpu, "outputs", return_value={"url": "https://example.org"}), \
-                patch.object(tpu, "warm") as warm, patch.object(tpu.subprocess, "run") as run:
+                patch.object(tpu, "api", return_value={"state": "ready"}) as api, \
+                patch.object(tpu.subprocess, "run") as run:
             tpu.main()
-            warm.assert_called_once_with("https://example.org", True)
+            api.assert_called_once_with("https://example.org", "/status")
             command = run.call_args.args[0]
             self.assertIn("gcp-tpu/qwen3-coder-30b", command)
             self.assertEqual(command[-1], "Hello")

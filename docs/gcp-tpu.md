@@ -1,4 +1,4 @@
-# Deploy a scale-to-zero TPU gateway from a Mac
+# Deploy a dedicated TPU worker from a Mac
 
 This is a separate Terraform stack from the N4 CPU VM. Docker builds the
 Cloud Run image on your Mac. All serving and scheduling use Google Cloud.
@@ -9,8 +9,10 @@ No CI workflow, AWS credentials or local model server is involved.
 The TPU accepts requests daily from **8 AM until 2 AM the next day**
 in New York.
 The gateway uses `America/New_York` and follows daylight saving time.
-Opening allows on-demand startup. The worker still shuts down after ten
-idle minutes. At closing, chat and warm return HTTP 403. The next
+One dedicated TPU VM serves the model. It stays allocated and **bills
+even while idle**. In manual mode, start it once with
+`python3 tpu.py warm --wait`. Chat requests cannot start it.
+Use `python3 tpu.py stop` to end the session early. At closing, chat and warm return HTTP 403. The next
 minute-by-minute scheduler check cancels queued starts and deletes the
 worker even during a stream. Google may take several minutes to finish
 deletion. Status, model discovery and manual stop remain available.
@@ -31,7 +33,7 @@ to enable APIs, manage IAM, networking and the resources in
 The default worker is one four-chip TPU v5e in `us-west4-a`. Check
 **preemptible v5e PodSlice quota** and [Flex-start availability](https://docs.cloud.google.com/tpu/docs/request-using-flex-start).
 Capacity can be delayed or unavailable. Check [per-chip prices](https://cloud.google.com/tpu/pricing)
-and multiply by four. A request can start paid compute. The external
+and multiply by four. Starting a worker incurs charges. The external
 gateway, scheduler, logs, storage, secrets and images may incur charges
 while the TPU is off. Keep a budget alert in place.
 
@@ -53,7 +55,24 @@ The first plan covers infrastructure bootstrap. Deploy applies Terraform,
 initializes a random Secret Manager version outside Terraform, builds a
 Linux AMD64 image, pushes to Artifact Registry and applies the Cloud Run
 service and Scheduler job. Deploy applies automatically. Repeating deploy
-publishes a new image. The gateway starts with no worker on a new stack.
+publishes a new image. The default is manual startup.
+
+### Optional recurring schedule
+
+```sh
+python3 tpu.py plan --scheduled
+python3 tpu.py deploy --scheduled
+```
+
+This permits recurring charges every day, including weekends. The
+scheduler requests one VM at 8 AM or on the next tick after deployment
+during serving hours. Allow time for capacity and model loading.
+The scheduler retries failed starts after a 15-minute delay. An explicit
+stop pauses future starts until you run `warm` during serving hours.
+To disable automatic starts, stop and run `python3 tpu.py deploy --no-scheduled`.
+The setting persists across deployments. Check `scheduled` and `paused`
+in `python3 tpu.py status`. Cloud Run still hosts the HTTPS gateway and
+controller. All model execution runs on the dedicated TPU VM.
 
 Protect these files and back them up securely before changing machines.
 
@@ -77,14 +96,11 @@ curl -NsS "$URL/v1/chat/completions" \
 ```
 
 The API base URL is `$URL/v1`. Use a bearer token for all public routes.
-`GET /v1/models` and `GET /status` never provision a worker. An
-authenticated chat request or `POST /warm` starts one. Cold chat waits up
-to about ten seconds before returning HTTP 503 and `Retry-After: 15`.
-Poll status and resubmit after readiness. No prompt is saved for replay.
-A failed start can be retried via warm. Avoid automatic unbounded retries.
+Only the scheduler or an authenticated `POST /warm` can start the TPU.
+Chat returns HTTP 503 immediately when the worker is unavailable.
+Poll status until ready before sending prompts.
 
-With the OpenCode CLI installed, use the generated profile from the Mac.
-`ask` warms the worker (including after a manual stop), waits for readiness
+With OpenCode installed, `ask` checks readiness
 and runs a standalone question outside the workspace. This keeps repository
 content out of the prompt. Both profiles share 2,048 tokens between input
 and output. The agent has no tools or file access.
@@ -139,8 +155,7 @@ input sizes before readiness. This adds startup time. Longer inputs and
 other tokenizers may still trigger compilation delays. See the
 [live gateway measurements](benchmarks/tpu-v5e-4.md#flex-start-through-cloud-run).
 
-- `--idle-minutes 10` is the default idle timeout. Active streams hold leases.
-- `--max-minutes 120` bounds a worker session, including warm-up. It can
+- `--max-minutes 1140` bounds a worker session, including warm-up. It can
   interrupt active requests. Flex-start sets a provider-side deadline.
 - The queued request expires after 15 minutes without capacity. Startup
   has a separate 20-minute controller deadline measured from the request.

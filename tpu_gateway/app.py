@@ -100,7 +100,7 @@ def create_app(env=None, life=None, enqueue=dispatch, transport=None) -> FastAPI
         if life is None:
             from .cloud import Adapter
             store = FirestoreStore(env["PROJECT_ID"], env["DATABASE"], env["STACK_NAME"])
-            app.state.life = Lifecycle(store, Adapter(), int(env["IDLE_MINUTES"]) * 60)
+            app.state.life = Lifecycle(store, Adapter(), env["SCHEDULED"] == "true")
         else:
             app.state.life = life
         async with httpx.AsyncClient(transport=transport, trust_env=False,
@@ -167,21 +167,16 @@ def create_app(env=None, life=None, enqueue=dispatch, transport=None) -> FastAPI
             body.extend(chunk)
         data = payload(body, gateway.adapter.model)
         lease = uuid.uuid4().hex
-        deadline = time.monotonic() + min(90, int(env.get("COLD_WAIT_SECONDS", "10")))
-        while True:
-            phase, ip, notify = await asyncio.to_thread(gateway.request, "chat", lease)
-            if notify:
-                await asyncio.to_thread(wake)
-            if phase == "closed":
-                return JSONResponse({"error": {"type": "outside_hours",
-                                                "message": f"TPU available daily {HOURS}"}}, 403)
-            if phase == "ready":
-                break
-            if phase != "starting" or time.monotonic() >= deadline:
-                return JSONResponse({"error": {"message": f"Worker {phase}. Check /status.",
-                                                "type": "unavailable"}}, 503,
-                                    headers={"Retry-After": "15"})
-            await asyncio.sleep(2)
+        phase, ip, notify = await asyncio.to_thread(gateway.request, "chat", lease)
+        if notify:
+            await asyncio.to_thread(wake)
+        if phase == "closed":
+            return JSONResponse({"error": {"type": "outside_hours",
+                                            "message": f"TPU available daily {HOURS}"}}, 403)
+        if phase != "ready":
+            return JSONResponse({"error": {"message": f"Worker {phase}. Check /status.",
+                                            "type": "unavailable"}}, 503,
+                                headers={"Retry-After": "15"})
 
         try:
             client = api.state.client

@@ -1,8 +1,8 @@
 # Model Runner Compute
 
-For on-demand inference, [deploy the TPU gateway from your Mac](docs/gcp-tpu.md).
-Cloud Run accepts authenticated OpenAI-compatible requests and starts a
-vLLM TPU worker when needed. See [shutdown and resource removal](docs/gcp-tpu-cleanup.md).
+For dedicated TPU inference, [deploy the TPU gateway from your Mac](docs/gcp-tpu.md).
+Cloud Run forwards authenticated requests to a persistent vLLM worker.
+Start it manually or schedule daily service. See [shutdown and resource removal](docs/gcp-tpu-cleanup.md).
 
 For a CPU-only chat API, run Docker. Use Ollama on a laptop or
 Linux VM, [SGLang on Intel Xeon](docs/sglang.md) for a Hugging Face

@@ -22,7 +22,7 @@ class LifecycleTests(unittest.TestCase):
         self.adapter = Mock(model="test", revision="rev", token="worker-token")
         self.adapter.inspect.return_value = ("absent", "")
         self.now = datetime.fromisoformat("2026-01-15T13:00:00+00:00").timestamp()
-        self.life = Lifecycle(Memory(), self.adapter, 600, lambda: self.now)
+        self.life = Lifecycle(Memory(), self.adapter, False, lambda: self.now)
 
     def start(self):
         self.assertTrue(self.life.request("warm")[2])
@@ -52,6 +52,7 @@ class LifecycleTests(unittest.TestCase):
             self.assertEqual(self.life.status()["open_now"], expected, utc)
 
     def test_close_interrupts_worker_and_reopens(self):
+        self.life.scheduled = True
         self.start()
         self.now += 18 * 3600 - 1
         self.life.request("chat", "stream")
@@ -61,7 +62,7 @@ class LifecycleTests(unittest.TestCase):
         self.adapter.inspect.return_value = ("absent", "")
         self.assertEqual(self.life.tick(), "stopped")
         self.now += 6 * 3600
-        self.assertEqual(self.life.request("chat")[0], "starting")
+        self.assertEqual(self.life.tick(), "create")
 
     def test_close_before_submission(self):
         self.life.request("warm")
@@ -77,20 +78,29 @@ class LifecycleTests(unittest.TestCase):
             wake.assert_not_called()
             self.assertEqual(client.post("/stop").status_code, 202)
 
-    def test_idle_drain_and_expire(self):
-        self.start()
-        self.life.request("chat", "active")
-        self.now += 700
-        self.assertEqual(self.life.tick(), "ready")
-        self.life.release("active")
-        self.now += 599
-        self.assertEqual(self.life.tick(), "ready")
-        self.now += 1
-        self.assertEqual(self.life.tick(), "delete")
-        self.adapter.delete.assert_called_once()
-        self.adapter.inspect.return_value = ("absent", "")
+    def test_no_idle_shutdown_or_request_start(self):
+        self.assertEqual(self.life.request("chat"), ("stopped", "", False))
         self.assertEqual(self.life.tick(), "stopped")
-        self.assertEqual(self.life.request("chat")[0], "starting")
+        self.adapter.create.assert_not_called()
+        self.start()
+        self.now += 17 * 3600
+        self.assertEqual(self.life.tick(), "ready")
+        self.adapter.delete.assert_not_called()
+
+    def test_scheduled_worker_retries_after_backoff_and_respects_pause(self):
+        self.life.scheduled = True
+        self.assertEqual(self.life.tick(), "create")
+        self.now += 1201
+        self.assertEqual(self.life.tick(), "failed")
+        self.now += 899
+        self.assertEqual(self.life.tick(), "failed")
+        self.now += 1
+        self.assertEqual(self.life.tick(), "create")
+        self.life.request("stop")
+        self.assertEqual(self.life.tick(), "stopped")
+        self.now += 3600
+        self.assertEqual(self.life.tick(), "stopped")
+        self.assertTrue(self.life.status()["paused"])
 
     def test_stop_pauses_chat_until_warm(self):
         self.start()
@@ -146,8 +156,7 @@ class LifecycleTests(unittest.TestCase):
         wake = Mock()
         body = {"model": "test", "messages": [{"role": "user", "content": "hi"}]}
         headers = {"Authorization": "Bearer test-token"}
-        env = dict(API_TOKEN="test-token", CALLER_EMAIL="caller", SERVICE_URL="https://example.org",
-                   COLD_WAIT_SECONDS="0")
+        env = dict(API_TOKEN="test-token", CALLER_EMAIL="caller", SERVICE_URL="https://example.org")
         relay = Mock()
         app = create_app(env, self.life, wake, httpx.MockTransport(relay))
         route = "/v1/chat/completions"
@@ -161,6 +170,8 @@ class LifecycleTests(unittest.TestCase):
             cold = client.post(route, json=body)
             self.assertEqual(cold.status_code, 503)
             self.assertIn("retry-after", cold.headers)
+            wake.assert_not_called()
+            self.assertEqual(client.post("/warm").status_code, 202)
             wake.assert_called_once()
             with patch("tpu_gateway.app.id_token.verify_oauth2_token") as verify:
                 verify.return_value = {"email": "attacker", "email_verified": True}
