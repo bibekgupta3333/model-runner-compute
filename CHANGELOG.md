@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Limited TPU inference to 7 AM through 2:30 PM New York time daily.
+- Set TPU serving hours to 8 AM until 2 AM the next day in New York.
   The scheduler retires active and queued workers at closing.
 
 - Added a [Mac-deployed Google Cloud TPU gateway](docs/gcp-tpu.md)

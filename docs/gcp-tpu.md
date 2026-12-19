@@ -6,7 +6,8 @@ No CI workflow, AWS credentials or local model server is involved.
 
 ## Daily availability
 
-The TPU accepts requests daily from **7 AM until 2:30 PM New York time**.
+The TPU accepts requests daily from **8 AM until 2 AM the next day**
+in New York.
 The gateway uses `America/New_York` and follows daylight saving time.
 Opening allows on-demand startup. The worker still shuts down after ten
 idle minutes. At closing, chat and warm return HTTP 403. The next

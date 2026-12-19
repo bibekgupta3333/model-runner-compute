@@ -6,12 +6,12 @@ import uuid
 from typing import Callable
 
 ZONE = ZoneInfo("America/New_York")
-HOURS = "07:00-14:30 America/New_York"
+HOURS = "08:00-02:00 America/New_York"
 
 
 def within_hours(timestamp: float) -> bool:
     local = datetime.fromtimestamp(timestamp, ZONE)
-    return 420 <= local.hour * 60 + local.minute < 870
+    return local.hour >= 8 or local.hour < 2
 
 
 BOOT_SECONDS = 1200

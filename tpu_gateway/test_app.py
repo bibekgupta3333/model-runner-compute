@@ -21,7 +21,7 @@ class LifecycleTests(unittest.TestCase):
     def setUp(self) -> None:
         self.adapter = Mock(model="test", revision="rev", token="worker-token")
         self.adapter.inspect.return_value = ("absent", "")
-        self.now = datetime.fromisoformat("2026-01-15T12:00:00+00:00").timestamp()
+        self.now = datetime.fromisoformat("2026-01-15T13:00:00+00:00").timestamp()
         self.life = Lifecycle(Memory(), self.adapter, 600, lambda: self.now)
 
     def start(self):
@@ -35,27 +35,37 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(self.life.tick(), "ready")
 
     def test_local_hours_and_daylight_saving(self):
-        for date, start in (("2026-01-15", 12), ("2026-07-15", 11)):
+        for date, start in (("2026-01-15", 13), ("2026-07-15", 12)):
             opening = datetime.fromisoformat(f"{date}T{start}:00:00+00:00").timestamp()
-            for offset, expected in [(-1, False), (0, True), (26999, True), (27000, False)]:
+            for offset, expected in [(-1, False), (0, True), (16 * 3600, True),
+                                     (18 * 3600 - 1, True), (18 * 3600, False)]:
                 self.now = opening + offset
                 self.assertEqual(self.life.status()["open_now"], expected)
 
+    def test_dst_transition_nights(self):
+        for utc, expected in [
+            ("2026-03-08T06:59:59", True), ("2026-03-08T07:00:00", False),
+            ("2026-11-01T05:30:00", True), ("2026-11-01T06:30:00", True),
+            ("2026-11-01T07:00:00", False),
+        ]:
+            self.now = datetime.fromisoformat(utc + "+00:00").timestamp()
+            self.assertEqual(self.life.status()["open_now"], expected, utc)
+
     def test_close_interrupts_worker_and_reopens(self):
         self.start()
-        self.now += 26999
+        self.now += 18 * 3600 - 1
         self.life.request("chat", "stream")
         self.now += 1
         self.assertEqual(self.life.tick(), "delete")
         self.adapter.delete.assert_called_once()
         self.adapter.inspect.return_value = ("absent", "")
         self.assertEqual(self.life.tick(), "stopped")
-        self.now += 86400 - 27000
+        self.now += 6 * 3600
         self.assertEqual(self.life.request("chat")[0], "starting")
 
     def test_close_before_submission(self):
         self.life.request("warm")
-        self.now += 27000
+        self.now += 18 * 3600
         self.assertEqual(self.life.tick(), "stopped")
         self.adapter.create.assert_not_called()
         wake = Mock()
